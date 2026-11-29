@@ -17,6 +17,32 @@ def normalize_database_url(url: str | None) -> str | None:
     return url
 
 
+def _engine_options_for_uri(uri: str | None) -> dict:
+    """Configure connection pooling and TLS (required by TiDB Cloud / managed MySQL)."""
+    if not uri or uri.startswith("sqlite"):
+        return {}
+    opts: dict = {
+        "pool_pre_ping": True,
+        "pool_recycle": 300,
+    }
+    if uri.startswith("mysql+pymysql://"):
+        opts["pool_size"] = 5
+        opts["max_overflow"] = 10
+        if "ssl" not in uri:
+            ca_path = os.environ.get("DB_SSL_CA")
+            if not ca_path:
+                try:
+                    import certifi
+                    ca_path = certifi.where()
+                except ImportError:
+                    ca_path = "/etc/ssl/certs/ca-certificates.crt"
+            opts["connect_args"] = {"ssl": {"ca": ca_path}}
+    elif uri.startswith("postgresql://"):
+        opts["pool_size"] = 10
+        opts["max_overflow"] = 20
+    return opts
+
+
 class Config:
     """Base configuration shared across environments."""
 
@@ -65,6 +91,7 @@ class DevelopmentConfig(Config):
     SQLALCHEMY_DATABASE_URI = (
         _dev_db or f"sqlite:///{BASE_DIR / 'instance' / 'ruralconnect_dev.db'}"
     )
+    SQLALCHEMY_ENGINE_OPTIONS = _engine_options_for_uri(SQLALCHEMY_DATABASE_URI)
 
 
 class TestingConfig(Config):
@@ -79,19 +106,14 @@ class TestingConfig(Config):
 
 
 class ProductionConfig(Config):
-    """Production configuration tailored for Render + PostgreSQL."""
+    """Production configuration tailored for Render + PostgreSQL (or TLS-enabled managed DB)."""
 
     DEBUG = False
     TESTING = False
     SECRET_KEY = os.environ.get("SECRET_KEY", "")
     SQLALCHEMY_DATABASE_URI = normalize_database_url(os.environ.get("DATABASE_URL", ""))
 
-    SQLALCHEMY_ENGINE_OPTIONS = {
-        "pool_pre_ping": True,
-        "pool_recycle": 300,
-        "pool_size": 10,
-        "max_overflow": 20,
-    }
+    SQLALCHEMY_ENGINE_OPTIONS = _engine_options_for_uri(SQLALCHEMY_DATABASE_URI)
 
     SESSION_COOKIE_SECURE = True
     REMEMBER_COOKIE_SECURE = True
