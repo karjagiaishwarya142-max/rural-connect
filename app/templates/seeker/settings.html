@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Account Settings — RuralConnect{% endblock %}
+{% block content %}
+<div class="container">
+  <h1 class="h3 fw-bold text-brand mb-4">Account Settings</h1>
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="neu-card p-4 h-100">
+        <h2 class="h5 fw-bold mb-3">Language Preference</h2>
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="update_preferences">
+          <label for="prefLang" class="form-label">Preferred Language</label>
+          <select id="prefLang" name="preferred_language" class="neu-select mb-3">
+            {% for lang in languages %}
+              <option value="{{ lang.code }}" {% if current_user.preferred_language == lang.code %}selected{% endif %}>
+                {{ lang.native_name }} ({{ lang.name }})
+              </option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="neu-btn neu-btn-primary neu-btn-sm">Save Preference</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="neu-card p-4 h-100">
+        <h2 class="h5 fw-bold mb-3">Change Password</h2>
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="change_password">
+          <div class="mb-2">
+            <label class="form-label" for="cpCurr">Current Password</label>
+            <input id="cpCurr" type="password" name="current_password" class="neu-input" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label" for="cpNew">New Password</label>
+            <input id="cpNew" type="password" name="new_password" class="neu-input" required minlength="8">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="cpConf">Confirm New Password</label>
+            <input id="cpConf" type="password" name="confirm_password" class="neu-input" required minlength="8">
+          </div>
+          <button type="submit" class="neu-btn neu-btn-primary neu-btn-sm">Update Password</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="neu-card p-4 border-danger">
+        <h2 class="h5 fw-bold text-danger mb-2">Delete Account &amp; Personal Data</h2>
+        <p class="small text-muted-rc mb-3">This permanently removes your RuralConnect account, profile, saved jobs, and applications. Type <strong>DELETE</strong> to confirm.</p>
+        <form method="post" class="d-flex flex-wrap gap-2 align-items-center">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="delete_account">
+          <input type="text" name="confirm_delete" class="neu-input" style="max-width: 220px;" placeholder="Type DELETE" required>
+          <button type="submit" class="neu-btn neu-btn-danger neu-btn-sm">Permanently Delete Account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

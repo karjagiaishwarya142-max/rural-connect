@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Skills — Admin | RuralConnect{% endblock %}
+{% block content %}
+<div class="container">
+  <h1 class="h3 fw-bold text-brand mb-3">Manage Skills</h1>
+  {% include "admin/_nav.html" %}
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="neu-card p-4">
+        <h2 class="h6 fw-bold mb-3">Add Skill</h2>
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-2"><label class="form-label" for="skName">Skill Name</label><input id="skName" type="text" name="name" class="neu-input" required></div>
+          <div class="mb-3"><label class="form-label" for="skHint">Trade / Hint</label><input id="skHint" type="text" name="category_hint" class="neu-input"></div>
+          <button type="submit" class="neu-btn neu-btn-primary neu-btn-sm w-100">Add Skill</button>
+        </form>
+      </div>
+    </div>
+    <div class="col-md-8">
+      <div class="neu-card p-4 d-flex flex-wrap gap-2">
+        {% for s in skills %}<span class="neu-badge">{{ s.name }}</span>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

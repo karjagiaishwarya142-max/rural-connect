@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ t('auth.login_title') }} — RuralConnect{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="neu-card p-4 p-md-5">
+        <h1 class="h3 fw-bold text-brand mb-1">{{ t('auth.login_title') }}</h1>
+        <p class="small text-muted-rc mb-4">Use your registered mobile number or email.</p>
+
+        <form method="post" action="{{ url_for('auth.login') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {% if request.args.get('next') %}
+            <input type="hidden" name="next" value="{{ request.args.get('next') }}">
+          {% endif %}
+
+          <div class="mb-3">
+            <label for="loginId" class="form-label">Mobile Number or Email</label>
+            <input id="loginId" type="text" name="identifier" class="neu-input" required placeholder="10-digit mobile or email">
+          </div>
+
+          <div class="mb-3">
+            <label for="loginPw" class="form-label">{{ t('auth.password') }}</label>
+            <input id="loginPw" type="password" name="password" class="neu-input" required>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="remember_me" id="rememberMe">
+              <label class="form-check-label small" for="rememberMe">{{ t('auth.remember_me') }}</label>
+            </div>
+            <a href="{{ url_for('auth.forgot_password') }}" class="small fw-semibold">Forgot Password?</a>
+          </div>
+
+          <div class="d-grid">
+            <button type="submit" class="neu-btn neu-btn-primary">{{ t('nav.login') }}</button>
+          </div>
+        </form>
+
+        <p class="small text-center mt-4 mb-0">
+          {{ t('auth.no_account') }} <a href="{{ url_for('auth.register') }}" class="fw-bold">{{ t('nav.register') }}</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

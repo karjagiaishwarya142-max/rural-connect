@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Employer Notifications — RuralConnect{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold text-brand mb-0">Notifications</h1>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="neu-btn neu-btn-sm">Mark All Read</button>
+    </form>
+  </div>
+  {% if notifications %}
+    <div class="d-flex flex-column gap-3">
+      {% for n in notifications %}
+        <div class="neu-card p-3">
+          <div class="d-flex justify-content-between">
+            <strong class="small">{{ n.title }}</strong>
+            <small class="text-muted-rc">{{ n.created_at.strftime('%d %b %Y %H:%M') }}</small>
+          </div>
+          <p class="small text-muted-rc mb-1">{{ n.message }}</p>
+          {% if n.link_url %}<a href="{{ n.link_url }}" class="small fw-bold">View</a>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="neu-card p-5 text-center text-muted-rc">No notifications yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

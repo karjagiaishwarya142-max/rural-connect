@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Employer Dashboard — RuralConnect{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+      <h1 class="h3 fw-bold text-brand mb-1">{{ employer.business_name }}</h1>
+      <div class="d-flex align-items-center gap-2 small">
+        <span class="text-muted-rc">{{ employer.employer_type_label }}</span>
+        {% if employer.is_verified %}
+          <span class="neu-badge neu-badge-verified"><i class="bi bi-patch-check-fill"></i> Verified Employer</span>
+        {% else %}
+          <span class="neu-badge-status status-{{ employer.verification_status }}">Verification: {{ employer.verification_status|title }}</span>
+        {% endif %}
+      </div>
+    </div>
+    <a href="{{ url_for('employer.post_job') }}" class="neu-btn neu-btn-accent"><i class="bi bi-plus-circle-fill"></i> {{ t('nav.post_job') }}</a>
+  </div>
+
+  <!-- Sub Nav -->
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{{ url_for('employer.dashboard') }}" class="neu-btn neu-btn-sm neu-btn-primary">Dashboard</a>
+    <a href="{{ url_for('employer.post_job') }}" class="neu-btn neu-btn-sm">{{ t('nav.post_job') }}</a>
+    <a href="{{ url_for('employer.manage_jobs') }}" class="neu-btn neu-btn-sm">{{ t('nav.manage_jobs') }} ({{ total_jobs }})</a>
+    <a href="{{ url_for('employer.applicants') }}" class="neu-btn neu-btn-sm">Applicants ({{ total_applications }})</a>
+    <a href="{{ url_for('employer.profile') }}" class="neu-btn neu-btn-sm">Business Profile</a>
+    <a href="{{ url_for('employer.verification') }}" class="neu-btn neu-btn-sm">Verification</a>
+    <a href="{{ url_for('employer.notifications') }}" class="neu-btn neu-btn-sm">Alerts ({{ unread_notifs }})</a>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="neu-stat-card text-center"><div class="fs-3 fw-800 text-brand">{{ total_jobs }}</div><div class="small text-muted-rc">Total Jobs</div></div></div>
+    <div class="col-6 col-md-3"><div class="neu-stat-card text-center"><div class="fs-3 fw-800 text-success">{{ active_jobs }}</div><div class="small text-muted-rc">Active Listings</div></div></div>
+    <div class="col-6 col-md-3"><div class="neu-stat-card text-center"><div class="fs-3 fw-800 text-brand">{{ total_applications }}</div><div class="small text-muted-rc">Total Applicants</div></div></div>
+    <div class="col-6 col-md-3"><div class="neu-stat-card text-center"><div class="fs-3 fw-800 text-warning">{{ pending_applications }}</div><div class="small text-muted-rc">Pending Review</div></div></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="neu-card p-4 h-100">
+        <h2 class="h5 fw-bold mb-3">Recent Job Postings</h2>
+        {% if recent_jobs %}
+          <div class="d-flex flex-column gap-3">
+            {% for job in recent_jobs %}
+              <div class="neu-inset p-3 d-flex justify-content-between align-items-center gap-2">
+                <div>
+                  <a href="{{ url_for('jobs.job_details', job_id=job.id) }}" class="fw-bold text-brand">{{ job.title }}</a>
+                  <div class="small text-muted-rc">{{ job.vacancies }} vacancies • {{ job.applications.count() }} applicants</div>
+                </div>
+                <span class="neu-badge-status status-{{ job.status }}">{{ job.status|title }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="small text-muted-rc mb-3">You haven't posted any jobs yet.</p>
+          <a href="{{ url_for('employer.post_job') }}" class="neu-btn neu-btn-sm neu-btn-primary">Post First Job</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="neu-card p-4 h-100">
+        <h2 class="h5 fw-bold mb-3">Recent Applicants</h2>
+        {% if recent_applicants %}
+          <div class="d-flex flex-column gap-3">
+            {% for app in recent_applicants %}
+              <div class="neu-inset p-3 d-flex justify-content-between align-items-center gap-2">
+                <div>
+                  <a href="{{ url_for('employer.candidate_details', app_id=app.id) }}" class="fw-bold text-brand">{{ app.seeker.user.full_name }}</a>
+                  <div class="small text-muted-rc">Applied for {{ app.job.title }}</div>
+                </div>
+                <span class="neu-badge-status status-{{ app.status }}">{{ app.status_label }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="small text-muted-rc mb-0">No applicants yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

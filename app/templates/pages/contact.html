@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Contact Us — RuralConnect{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="neu-card p-4 p-md-5">
+        <h1 class="h3 fw-bold text-brand mb-2">Contact RuralConnect</h1>
+        <p class="text-muted-rc mb-4">Have questions, feedback, or need assistance? Send us a message and our support team will review it.</p>
+
+        <form method="post" action="{{ url_for('public.contact') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="cName" class="form-label">Full Name *</label>
+              <input id="cName" type="text" name="name" class="neu-input" required>
+            </div>
+            <div class="col-md-6">
+              <label for="cPhone" class="form-label">Mobile Number</label>
+              <input id="cPhone" type="tel" name="phone" class="neu-input" placeholder="10-digit mobile">
+            </div>
+            <div class="col-12">
+              <label for="cEmail" class="form-label">Email (Optional)</label>
+              <input id="cEmail" type="email" name="email" class="neu-input">
+            </div>
+            <div class="col-12">
+              <label for="cSubj" class="form-label">Subject *</label>
+              <input id="cSubj" type="text" name="subject" class="neu-input" required>
+            </div>
+            <div class="col-12">
+              <label for="cMsg" class="form-label">Message *</label>
+              <textarea id="cMsg" name="message" class="neu-textarea" required></textarea>
+            </div>
+            <div class="col-12">
+              <button type="submit" class="neu-btn neu-btn-primary">Send Message</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

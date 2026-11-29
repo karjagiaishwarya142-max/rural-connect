@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — RuralConnect{% endblock %}
+{% block content %}
+<div class="container">
+  <h1 class="h3 fw-bold text-brand mb-3">Admin Control Centre</h1>
+  {% include "admin/_nav.html" %}
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="neu-stat-card text-center"><div class="fs-3 fw-800 text-brand">{{ stats.total_users }}</div><div class="small text-muted-rc">Total Users</div></div></div>
+    <div class="col-6 col-md-3"><div class="neu-stat-card text-center"><div class="fs-3 fw-800 text-success">{{ stats.active_jobs }}</div><div class="small text-muted-rc">Active Jobs</div></div></div>
+    <div class="col-6 col-md-3"><div class="neu-stat-card text-center"><div class="fs-3 fw-800 text-warning">{{ stats.pending_verifications }}</div><div class="small text-muted-rc">Pending Verifications</div></div></div>
+    <div class="col-6 col-md-3"><div class="neu-stat-card text-center"><div class="fs-3 fw-800 text-danger">{{ stats.open_complaints }}</div><div class="small text-muted-rc">Open Complaints</div></div></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="neu-card p-4 h-100">
+        <h2 class="h5 fw-bold mb-3">Pending Verification Requests</h2>
+        {% if pending_verifications %}
+          {% for v in pending_verifications %}
+            <div class="neu-inset p-3 mb-2 d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-bold small">{{ v.employer.business_name }}</div>
+                <div class="small text-muted-rc">{{ v.document_type|replace('_', ' ')|title }}</div>
+              </div>
+              <a href="{{ url_for('admin.verifications') }}" class="neu-btn neu-btn-sm">Review</a>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="small text-muted-rc mb-0">No pending verification requests.</p>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="neu-card p-4 h-100">
+        <h2 class="h5 fw-bold mb-3">Recent Security Audit Logs</h2>
+        {% if recent_logs %}
+          <div class="d-flex flex-column gap-2 small">
+            {% for log in recent_logs %}
+              <div class="neu-inset p-2 d-flex justify-content-between">
+                <span><strong>{{ log.action }}</strong> {{ log.details or '' }}</span>
+                <span class="text-muted-rc">{{ log.created_at.strftime('%d %b %H:%M') }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="small text-muted-rc mb-0">No audit entries recorded yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

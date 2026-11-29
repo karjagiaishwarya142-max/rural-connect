@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Saved Jobs — RuralConnect{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold text-brand mb-0">Saved Jobs</h1>
+    <a href="{{ url_for('seeker.dashboard') }}" class="neu-btn neu-btn-sm">Back to Dashboard</a>
+  </div>
+  {% if saved_items %}
+    <div class="row g-4">
+      {% for item in saved_items %}
+        {% set job = item.job %}
+        <div class="col-md-6 col-lg-4">
+          {% include "_job_card.html" %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="neu-card p-5 text-center">
+      <p class="text-muted-rc mb-3">You have not saved any jobs yet.</p>
+      <a href="{{ url_for('jobs.browse_jobs') }}" class="neu-btn neu-btn-primary">Browse Jobs</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

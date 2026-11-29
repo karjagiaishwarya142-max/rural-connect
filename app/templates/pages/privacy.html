@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy — RuralConnect{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="neu-card p-4 p-md-5">
+    <h1 class="h3 fw-bold text-brand mb-3">Privacy Policy</h1>
+    <p>RuralConnect collects only the personal information necessary to connect job seekers with employers—such as your name, mobile number, optional email, location, skills, and optional resume or verification documents.</p>
+    <h2 class="h5 fw-bold mt-4">Data Protection &amp; Access Controls</h2>
+    <ul>
+      <li>Passwords are stored using strong cryptographic hashing (Werkzeug PBKDF2/scrypt) and never in plaintext.</li>
+      <li>Uploaded resumes and verification documents are stored privately outside public static folders and are accessible only to authorized parties.</li>
+      <li>Employers can view a candidate's details and resume only when the candidate applies to their job.</li>
+      <li>Employers control whether their contact phone number is publicly visible on job listings.</li>
+    </ul>
+    <h2 class="h5 fw-bold mt-4">Your Rights &amp; Account Deletion</h2>
+    <p class="mb-0">You may update your profile or permanently delete your account and personal data anytime from your Account Settings page.</p>
+  </div>
+</div>
+{% endblock %}

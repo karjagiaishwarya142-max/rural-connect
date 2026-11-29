@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}My Applications — RuralConnect{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 fw-bold text-brand mb-0">My Applications</h1>
+    <a href="{{ url_for('seeker.dashboard') }}" class="neu-btn neu-btn-sm">Back to Dashboard</a>
+  </div>
+  {% if applications %}
+    <div class="d-flex flex-column gap-3">
+      {% for app in applications %}
+        <div class="neu-card p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div>
+            <h2 class="h6 fw-bold mb-1">
+              <a href="{{ url_for('jobs.job_details', job_id=app.job_id) }}" class="text-brand">{{ app.job.title }}</a>
+            </h2>
+            <div class="small text-muted-rc">{{ app.job.employer.business_name }} • {{ app.job.location_display }}</div>
+            <div class="small text-muted-rc">Applied on {{ app.applied_at.strftime('%d %b %Y') }}</div>
+            {% if app.employer_notes %}
+              <div class="small mt-1"><strong>Employer Note:</strong> {{ app.employer_notes }}</div>
+            {% endif %}
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="neu-badge-status status-{{ app.status }}">{{ app.status_label }}</span>
+            {% if app.status not in ['accepted', 'rejected', 'withdrawn'] %}
+              <form method="post" action="{{ url_for('applications.withdraw_application', application_id=app.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="neu-btn neu-btn-sm">Withdraw</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="neu-card p-5 text-center">
+      <p class="text-muted-rc mb-3">No applications submitted yet.</p>
+      <a href="{{ url_for('jobs.browse_jobs') }}" class="neu-btn neu-btn-primary">Find Jobs</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

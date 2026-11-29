@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}My Profile — RuralConnect{% endblock %}
+{% block content %}
+<div class="container">
+  <h1 class="h3 fw-bold text-brand mb-4">Job Seeker Profile</h1>
+  <div class="neu-card p-4 p-md-5">
+    <form method="post" enctype="multipart/form-data" data-location-group>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="spName" class="form-label">Full Name *</label>
+          <input id="spName" type="text" name="full_name" value="{{ current_user.full_name }}" class="neu-input" required>
+        </div>
+        <div class="col-md-6">
+          <label for="spEmail" class="form-label">Email (Optional)</label>
+          <input id="spEmail" type="email" name="email" value="{{ current_user.email or '' }}" class="neu-input">
+        </div>
+
+        <div class="col-md-4">
+          <label for="spEdu" class="form-label">Education Level</label>
+          <select id="spEdu" name="education_level" class="neu-select">
+            {% for code, label in education_choices %}
+              <option value="{{ code }}" {% if seeker.education_level == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label for="spExp" class="form-label">Experience (Years)</label>
+          <input id="spExp" type="number" min="0" name="experience_years" value="{{ seeker.experience_years }}" class="neu-input">
+        </div>
+        <div class="col-md-4">
+          <label for="spWorkPref" class="form-label">Work Preference</label>
+          <select id="spWorkPref" name="work_preference" class="neu-select">
+            {% for code, label in work_preferences %}
+              <option value="{{ code }}" {% if seeker.work_preference == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-4">
+          <label for="spSalMin" class="form-label">Expected Salary Min (₹)</label>
+          <input id="spSalMin" type="number" name="expected_salary_min" value="{{ seeker.expected_salary_min or '' }}" class="neu-input">
+        </div>
+        <div class="col-md-4">
+          <label for="spSalMax" class="form-label">Expected Salary Max (₹)</label>
+          <input id="spSalMax" type="number" name="expected_salary_max" value="{{ seeker.expected_salary_max or '' }}" class="neu-input">
+        </div>
+        <div class="col-md-4">
+          <label for="spSalPeriod" class="form-label">Salary Period</label>
+          <select id="spSalPeriod" name="salary_period" class="neu-select">
+            <option value="daily" {% if seeker.salary_period == 'daily' %}selected{% endif %}>Per Day</option>
+            <option value="weekly" {% if seeker.salary_period == 'weekly' %}selected{% endif %}>Per Week</option>
+            <option value="monthly" {% if seeker.salary_period == 'monthly' %}selected{% endif %}>Per Month</option>
+          </select>
+        </div>
+
+        <div class="col-12 mt-3"><h2 class="h6 fw-bold">Location ({{ seeker.location_text }})</h2></div>
+        <div class="col-md-3">
+          <label for="spState" class="form-label">State / UT</label>
+          <select id="spState" name="state_id" class="neu-select" data-loc-level="state">
+            <option value="">Select State</option>
+            {% for st in states %}
+              <option value="{{ st.id }}">{{ st.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label for="spDist" class="form-label">District</label>
+          <select id="spDist" name="district_id" class="neu-select" data-loc-level="district">
+            <option value="">Select District</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label for="spTaluk" class="form-label">Taluk / Tehsil</label>
+          <select id="spTaluk" name="taluk_id" class="neu-select" data-loc-level="taluk">
+            <option value="">Select Taluk</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label for="spVillage" class="form-label">Village / City</label>
+          <select id="spVillage" name="village_id" class="neu-select" data-loc-level="village">
+            <option value="">Select Village / City</option>
+          </select>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label">Skills</label>
+          <div class="neu-inset p-3" style="max-height: 180px; overflow-y: auto;">
+            <div class="row g-2">
+              {% set my_skill_ids = seeker.skills|map(attribute='id')|list %}
+              {% for sk in all_skills %}
+                <div class="col-6 col-md-4 col-lg-3">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="skills" value="{{ sk.id }}" id="sk_{{ sk.id }}" {% if sk.id in my_skill_ids %}checked{% endif %}>
+                    <label class="form-check-label small" for="sk_{{ sk.id }}">{{ sk.name }}</label>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12">
+          <label for="spExpSum" class="form-label">Work Experience / About Yourself</label>
+          <textarea id="spExpSum" name="experience_summary" class="neu-textarea" placeholder="Describe the type of work you have done...">{{ seeker.experience_summary or '' }}</textarea>
+        </div>
+
+        <div class="col-md-6">
+          <label for="spResume" class="form-label">Resume (Optional — PDF, DOC, DOCX, max 5MB)</label>
+          <input id="spResume" type="file" name="resume" class="neu-input" accept=".pdf,.doc,.docx">
+          {% if seeker.resume_filename %}
+            <div class="small mt-1">Uploaded: <a href="{{ url_for('public.serve_private_file', subdir='resumes', filename=seeker.resume_filename) }}">{{ seeker.resume_original_name or 'View Resume' }}</a></div>
+          {% endif %}
+        </div>
+        <div class="col-md-6">
+          <label for="spPhoto" class="form-label">Profile Photo (Optional — PNG, JPG, WEBP)</label>
+          <input id="spPhoto" type="file" name="photo" class="neu-input" accept=".png,.jpg,.jpeg,.webp">
+        </div>
+
+        <div class="col-12">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="profile_visibility" id="profVis" {% if seeker.profile_visibility %}checked{% endif %}>
+            <label class="form-check-label small" for="profVis">Allow employers reviewing my application to see my profile details</label>
+          </div>
+        </div>
+
+        <div class="col-12 mt-3">
+          <button type="submit" class="neu-btn neu-btn-primary">Save Profile</button>
+          <a href="{{ url_for('seeker.dashboard') }}" class="neu-btn ms-2">Back to Dashboard</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

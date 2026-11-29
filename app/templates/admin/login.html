@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Administrator Login — RuralConnect{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-md-5">
+      <div class="neu-card p-4 p-md-5">
+        <span class="neu-badge mb-2"><i class="bi bi-shield-lock-fill text-brand"></i> Restricted Access</span>
+        <h1 class="h4 fw-bold text-brand mb-3">Administrator Login</h1>
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label" for="admId">Admin Mobile or Email</label>
+            <input id="admId" type="text" name="identifier" class="neu-input" required>
+          </div>
+          <div class="mb-4">
+            <label class="form-label" for="admPw">Password</label>
+            <input id="admPw" type="password" name="password" class="neu-input" required>
+          </div>
+          <button type="submit" class="neu-btn neu-btn-primary w-100">Sign In as Admin</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

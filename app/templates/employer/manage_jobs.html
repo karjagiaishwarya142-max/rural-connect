@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Manage Jobs — RuralConnect{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <h1 class="h3 fw-bold text-brand mb-0">Manage Your Job Listings</h1>
+    <a href="{{ url_for('employer.post_job') }}" class="neu-btn neu-btn-accent neu-btn-sm"><i class="bi bi-plus-circle"></i> Post a Job</a>
+  </div>
+  {% if jobs %}
+    <div class="d-flex flex-column gap-3">
+      {% for job in jobs %}
+        <div class="neu-card p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div>
+            <h2 class="h6 fw-bold mb-1">
+              <a href="{{ url_for('jobs.job_details', job_id=job.id) }}" class="text-brand">{{ job.title }}</a>
+            </h2>
+            <div class="small text-muted-rc">{{ job.category.name }} • {{ job.location_display }} • {{ job.salary_display }}</div>
+            <div class="small text-muted-rc">{{ job.vacancies }} vacancies • {{ job.applications.count() }} applicant(s)</div>
+          </div>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="neu-badge-status status-{{ job.status }}">{{ job.status|title }}</span>
+            <a href="{{ url_for('employer.applicants', job_id=job.id) }}" class="neu-btn neu-btn-sm">Applicants</a>
+            <a href="{{ url_for('employer.edit_job', job_id=job.id) }}" class="neu-btn neu-btn-sm">Edit</a>
+            <form method="post" action="{{ url_for('employer.toggle_job_status', job_id=job.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="neu-btn neu-btn-sm">{{ 'Close' if job.status == 'active' else 'Reopen' }}</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="neu-card p-5 text-center">
+      <p class="text-muted-rc mb-3">You have not posted any jobs yet.</p>
+      <a href="{{ url_for('employer.post_job') }}" class="neu-btn neu-btn-primary">Post a Job</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

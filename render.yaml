@@ -1,0 +1,25 @@
+databases:
+  - name: ruralconnect-db
+    databaseName: ruralconnect_db
+    plan: free
+
+services:
+  - type: web
+    name: ruralconnect-web
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    preDeployCommand: flask --app run.py db upgrade
+    startCommand: gunicorn run:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 60
+    healthCheckPath: /health
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: PYTHON_VERSION
+        value: 3.12.6
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ruralconnect-db
+          property: connectionString

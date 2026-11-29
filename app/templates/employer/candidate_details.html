@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Candidate Details — RuralConnect{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="mb-3">
+    <a href="{{ url_for('employer.applicants') }}" class="neu-btn neu-btn-sm"><i class="bi bi-arrow-left"></i> Back to Applicants</a>
+  </div>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="neu-card p-4">
+        <h1 class="h3 fw-bold text-brand mb-1">{{ seeker.user.full_name }}</h1>
+        <p class="small text-muted-rc mb-3">Applied for <strong>{{ application.job.title }}</strong> on {{ application.applied_at.strftime('%d %b %Y') }}</p>
+
+        <div class="neu-inset p-3 mb-3 small">
+          <div><strong>Phone:</strong> <a href="tel:{{ seeker.user.phone }}">{{ seeker.user.phone }}</a></div>
+          {% if seeker.user.email %}<div><strong>Email:</strong> {{ seeker.user.email }}</div>{% endif %}
+          <div><strong>Location:</strong> {{ seeker.location_text }}</div>
+          <div><strong>Education:</strong> {{ seeker.education_label }}</div>
+          <div><strong>Experience:</strong> {{ seeker.experience_years }} years</div>
+          <div><strong>Work Preference:</strong> {{ seeker.work_preference|replace('_', ' ')|title }}</div>
+        </div>
+
+        {% if seeker.skills %}
+          <h2 class="h6 fw-bold mb-2">Skills</h2>
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            {% for sk in seeker.skills %}<span class="neu-badge">{{ sk.name }}</span>{% endfor %}
+          </div>
+        {% endif %}
+
+        {% if seeker.experience_summary %}
+          <h2 class="h6 fw-bold mb-1">Experience Summary</h2>
+          <p class="small mb-3">{{ seeker.experience_summary }}</p>
+        {% endif %}
+
+        {% if application.cover_note %}
+          <h2 class="h6 fw-bold mb-1">Applicant Note</h2>
+          <p class="small mb-3">{{ application.cover_note }}</p>
+        {% endif %}
+
+        {% if seeker.resume_filename %}
+          <a href="{{ url_for('public.serve_private_file', subdir='resumes', filename=seeker.resume_filename) }}" class="neu-btn neu-btn-sm">
+            <i class="bi bi-file-earmark-arrow-down"></i> Download Resume
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="neu-card p-4">
+        <h2 class="h5 fw-bold mb-3">Update Application Status</h2>
+        <a href="tel:{{ seeker.user.phone }}" class="neu-btn neu-btn-accent w-100 mb-3">
+          <i class="bi bi-telephone-fill"></i> Call Candidate ({{ seeker.user.phone }})
+        </a>
+        <form method="post" action="{{ url_for('employer.update_application_status', app_id=application.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label for="candStatus" class="form-label">Status</label>
+            <select id="candStatus" name="status" class="neu-select">
+              {% for code, label in statuses if code != 'withdrawn' %}
+                <option value="{{ code }}" {% if application.status == code %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="candNotes" class="form-label">Notes for Candidate / Internal</label>
+            <textarea id="candNotes" name="employer_notes" class="neu-textarea">{{ application.employer_notes or '' }}</textarea>
+          </div>
+          <button type="submit" class="neu-btn neu-btn-primary w-100">Update Status</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

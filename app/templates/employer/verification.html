@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Employer Verification — RuralConnect{% endblock %}
+{% block content %}
+<div class="container">
+  <h1 class="h3 fw-bold text-brand mb-4">Employer Verification</h1>
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="neu-card p-4">
+        <div class="mb-3">
+          Current Status:
+          <span class="neu-badge-status status-{{ employer.verification_status }}">{{ employer.verification_status|title }}</span>
+        </div>
+        <form method="post" enctype="multipart/form-data">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label for="vType" class="form-label">Document Type *</label>
+            <select id="vType" name="document_type" class="neu-select" required>
+              {% for code, label in document_types %}
+                <option value="{{ code }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="vNum" class="form-label">Document Reference / Last 4 Digits (Optional)</label>
+            <input id="vNum" type="text" name="document_number_masked" class="neu-input" placeholder="e.g. GSTIN or XXXX-1234">
+          </div>
+          <div class="mb-3">
+            <label for="vFile" class="form-label">Upload Document * (PDF, PNG, JPG, max 5MB)</label>
+            <input id="vFile" type="file" name="document_file" class="neu-input" required accept=".pdf,.png,.jpg,.jpeg">
+          </div>
+          <div class="mb-3">
+            <label for="vNotes" class="form-label">Notes for Reviewer</label>
+            <textarea id="vNotes" name="notes" class="neu-textarea"></textarea>
+          </div>
+          <button type="submit" class="neu-btn neu-btn-primary">Submit for Verification</button>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="neu-card p-4">
+        <h2 class="h5 fw-bold mb-3">Submission History</h2>
+        {% if history %}
+          <div class="d-flex flex-column gap-3">
+            {% for item in history %}
+              <div class="neu-inset p-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <strong class="small">{{ item.document_type|replace('_', ' ')|title }}</strong>
+                  <span class="neu-badge-status status-{{ item.status }}">{{ item.status|title }}</span>
+                </div>
+                <div class="small text-muted-rc">Submitted {{ item.submitted_at.strftime('%d %b %Y') }}</div>
+                {% if item.reviewer_notes %}
+                  <div class="small mt-1"><strong>Admin Note:</strong> {{ item.reviewer_notes }}</div>
+                {% endif %}
+                <a href="{{ url_for('public.serve_private_file', subdir='verifications', filename=item.document_filename) }}" class="small fw-bold">Download Document</a>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="small text-muted-rc mb-0">No verification documents submitted yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

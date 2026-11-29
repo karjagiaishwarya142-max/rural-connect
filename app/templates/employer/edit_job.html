@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Edit Job — RuralConnect{% endblock %}
+{% block content %}
+<div class="container">
+  <h1 class="h3 fw-bold text-brand mb-4">Edit Job: {{ job.title }}</h1>
+  <div class="neu-card p-4 p-md-5">
+    <form method="post" data-location-group>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3">
+        <div class="col-md-8">
+          <label for="ejTitle" class="form-label">Job Title *</label>
+          <input id="ejTitle" type="text" name="title" value="{{ job.title }}" class="neu-input" required>
+        </div>
+        <div class="col-md-4">
+          <label for="ejCat" class="form-label">Category *</label>
+          <select id="ejCat" name="category_id" class="neu-select" required>
+            {% for cat in categories %}
+              <option value="{{ cat.id }}" {% if job.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12">
+          <label for="ejDesc" class="form-label">Description *</label>
+          <textarea id="ejDesc" name="description" class="neu-textarea" required>{{ job.description }}</textarea>
+        </div>
+        <div class="col-md-3">
+          <label for="ejVac" class="form-label">Vacancies</label>
+          <input id="ejVac" type="number" name="vacancies" min="1" value="{{ job.vacancies }}" class="neu-input">
+        </div>
+        <div class="col-md-3">
+          <label for="ejType" class="form-label">Job Type</label>
+          <select id="ejType" name="job_type" class="neu-select">
+            {% for code, label in job_types %}<option value="{{ code }}" {% if job.job_type == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label for="ejSalMin" class="form-label">Salary Min (₹)</label>
+          <input id="ejSalMin" type="number" name="salary_min" value="{{ job.salary_min or '' }}" class="neu-input">
+        </div>
+        <div class="col-md-3">
+          <label for="ejSalMax" class="form-label">Salary Max (₹)</label>
+          <input id="ejSalMax" type="number" name="salary_max" value="{{ job.salary_max or '' }}" class="neu-input">
+        </div>
+        <div class="col-md-4">
+          <label for="ejPeriod" class="form-label">Payment Period</label>
+          <select id="ejPeriod" name="payment_period" class="neu-select">
+            {% for code, label in payment_periods %}<option value="{{ code }}" {% if job.payment_period == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label for="ejPhone" class="form-label">Contact Phone</label>
+          <input id="ejPhone" type="tel" name="contact_phone" value="{{ job.contact_phone }}" class="neu-input">
+        </div>
+        <div class="col-md-4">
+          <label for="ejMethod" class="form-label">Application Method</label>
+          <select id="ejMethod" name="application_method" class="neu-select">
+            {% for code, label in application_methods %}<option value="{{ code }}" {% if job.application_method == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-12 d-flex flex-wrap gap-4">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="is_daily_wage" id="ejDW" {% if job.is_daily_wage %}checked{% endif %}>
+            <label class="form-check-label small" for="ejDW">Daily Wage Job</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="show_phone" id="ejShowPh" {% if job.show_phone %}checked{% endif %}>
+            <label class="form-check-label small" for="ejShowPh">Show phone publicly</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="resume_required" id="ejRes" {% if job.resume_required %}checked{% endif %}>
+            <label class="form-check-label small" for="ejRes">Require resume</label>
+          </div>
+        </div>
+        <div class="col-12 mt-3">
+          <button type="submit" class="neu-btn neu-btn-primary">Save Changes</button>
+          <a href="{{ url_for('employer.manage_jobs') }}" class="neu-btn ms-2">Cancel</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

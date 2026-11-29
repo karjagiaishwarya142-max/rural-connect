@@ -1,0 +1,13 @@
+<div class="d-flex flex-wrap gap-2 mb-4">
+  <a href="{{ url_for('admin.dashboard') }}" class="neu-btn neu-btn-sm {% if request.endpoint == 'admin.dashboard' %}neu-btn-primary{% endif %}">Dashboard</a>
+  <a href="{{ url_for('admin.users') }}" class="neu-btn neu-btn-sm {% if request.endpoint == 'admin.users' %}neu-btn-primary{% endif %}">Users</a>
+  <a href="{{ url_for('admin.employers') }}" class="neu-btn neu-btn-sm {% if request.endpoint == 'admin.employers' %}neu-btn-primary{% endif %}">Employers</a>
+  <a href="{{ url_for('admin.verifications') }}" class="neu-btn neu-btn-sm {% if request.endpoint == 'admin.verifications' %}neu-btn-primary{% endif %}">Verifications</a>
+  <a href="{{ url_for('admin.moderate_jobs') }}" class="neu-btn neu-btn-sm {% if request.endpoint == 'admin.moderate_jobs' %}neu-btn-primary{% endif %}">Job Moderation</a>
+  <a href="{{ url_for('admin.categories') }}" class="neu-btn neu-btn-sm {% if request.endpoint == 'admin.categories' %}neu-btn-primary{% endif %}">Categories</a>
+  <a href="{{ url_for('admin.skills') }}" class="neu-btn neu-btn-sm {% if request.endpoint == 'admin.skills' %}neu-btn-primary{% endif %}">Skills</a>
+  <a href="{{ url_for('admin.languages') }}" class="neu-btn neu-btn-sm {% if request.endpoint == 'admin.languages' %}neu-btn-primary{% endif %}">Languages</a>
+  <a href="{{ url_for('admin.complaints') }}" class="neu-btn neu-btn-sm {% if request.endpoint == 'admin.complaints' %}neu-btn-primary{% endif %}">Complaints</a>
+  <a href="{{ url_for('admin.analytics') }}" class="neu-btn neu-btn-sm {% if request.endpoint == 'admin.analytics' %}neu-btn-primary{% endif %}">Analytics</a>
+  <a href="{{ url_for('admin.audit_logs') }}" class="neu-btn neu-btn-sm {% if request.endpoint == 'admin.audit_logs' %}neu-btn-primary{% endif %}">Audit Logs</a>
+</div>

@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Post a Job — RuralConnect{% endblock %}
+{% block content %}
+<div class="container">
+  <h1 class="h3 fw-bold text-brand mb-4">Post a New Job Vacancy</h1>
+  <div class="neu-card p-4 p-md-5">
+    <form method="post" data-location-group>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3">
+        <div class="col-md-8">
+          <label for="pjTitle" class="form-label">Job Title *</label>
+          <input id="pjTitle" type="text" name="title" class="neu-input" required placeholder="e.g. Tractor Driver, Construction Mason, Tally Accountant">
+        </div>
+        <div class="col-md-4">
+          <label for="pjCat" class="form-label">Category *</label>
+          <select id="pjCat" name="category_id" class="neu-select" required>
+            <option value="">Select Category</option>
+            {% for cat in categories %}
+              <option value="{{ cat.id }}">{{ cat.name }}{% if cat.is_daily_wage %} (Daily Wage){% endif %}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-12">
+          <label for="pjDesc" class="form-label">Job Description &amp; Work Details *</label>
+          <textarea id="pjDesc" name="description" class="neu-textarea" required placeholder="Describe daily tasks, tools/facilities provided, food/stay if any, etc."></textarea>
+        </div>
+
+        <div class="col-md-3">
+          <label for="pjVac" class="form-label">Number of Vacancies</label>
+          <input id="pjVac" type="number" name="vacancies" min="1" value="1" class="neu-input">
+        </div>
+        <div class="col-md-3">
+          <label for="pjType" class="form-label">Job Type</label>
+          <select id="pjType" name="job_type" class="neu-select">
+            {% for code, label in job_types %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label for="pjEdu" class="form-label">Minimum Qualification</label>
+          <select id="pjEdu" name="min_education" class="neu-select">
+            {% for code, label in education_choices %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label for="pjExp" class="form-label">Experience Required</label>
+          <input id="pjExp" type="text" name="experience_required" class="neu-input" value="Freshers welcome">
+        </div>
+
+        <div class="col-md-3">
+          <label for="pjSalMin" class="form-label">Salary Minimum (₹)</label>
+          <input id="pjSalMin" type="number" name="salary_min" class="neu-input" placeholder="e.g. 600">
+        </div>
+        <div class="col-md-3">
+          <label for="pjSalMax" class="form-label">Salary Maximum (₹)</label>
+          <input id="pjSalMax" type="number" name="salary_max" class="neu-input" placeholder="e.g. 900">
+        </div>
+        <div class="col-md-3">
+          <label for="pjPeriod" class="form-label">Payment Period</label>
+          <select id="pjPeriod" name="payment_period" class="neu-select">
+            {% for code, label in payment_periods %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label for="pjHours" class="form-label">Working Hours</label>
+          <input id="pjHours" type="text" name="working_hours" class="neu-input" placeholder="e.g. 9 AM - 6 PM">
+        </div>
+
+        <div class="col-12 mt-2"><h2 class="h6 fw-bold">Job Location</h2></div>
+        <div class="col-md-3">
+          <label class="form-label" for="pjState">State / UT</label>
+          <select id="pjState" name="state_id" class="neu-select" data-loc-level="state">
+            <option value="">Select State / UT</option>
+            {% for st in states %}<option value="{{ st.id }}">{{ st.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="pjDist">District</label>
+          <select id="pjDist" name="district_id" class="neu-select" data-loc-level="district"><option value="">Select District</option></select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="pjTaluk">Taluk / Tehsil</label>
+          <select id="pjTaluk" name="taluk_id" class="neu-select" data-loc-level="taluk"><option value="">Select Taluk</option></select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="pjVillage">Village / City</label>
+          <select id="pjVillage" name="village_id" class="neu-select" data-loc-level="village"><option value="">Select Village / City</option></select>
+        </div>
+        <div class="col-md-6">
+          <label for="pjLocExtra" class="form-label">Specific Landmark / Area (Optional)</label>
+          <input id="pjLocExtra" type="text" name="location_text_override" class="neu-input" placeholder="e.g. Near APMC Yard">
+        </div>
+        <div class="col-md-6">
+          <label for="pjMultiLoc" class="form-label">Additional Locations (Comma-separated, optional)</label>
+          <input id="pjMultiLoc" type="text" name="additional_locations" class="neu-input" placeholder="e.g. Maddur, Pandavapura">
+        </div>
+
+        <div class="col-md-4">
+          <label for="pjPhone" class="form-label">Contact Number *</label>
+          <input id="pjPhone" type="tel" name="contact_phone" value="{{ employer.contact_phone }}" class="neu-input" required>
+        </div>
+        <div class="col-md-4">
+          <label for="pjMethod" class="form-label">Application Method</label>
+          <select id="pjMethod" name="application_method" class="neu-select">
+            {% for code, label in application_methods %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label for="pjExpiry" class="form-label">Expiry Date (Optional)</label>
+          <input id="pjExpiry" type="date" name="expires_at" class="neu-input">
+        </div>
+
+        <div class="col-12 d-flex flex-wrap gap-4 my-2">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="is_daily_wage" id="pjDW">
+            <label class="form-check-label small fw-semibold" for="pjDW">List in Daily Wage Jobs section</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="show_phone" id="pjShowPh" checked>
+            <label class="form-check-label small fw-semibold" for="pjShowPh">Show phone number for direct calls</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="resume_required" id="pjResReq">
+            <label class="form-check-label small fw-semibold" for="pjResReq">Require resume upload (keep unchecked for labour/daily wage)</label>
+          </div>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label">Required / Helpful Skills</label>
+          <div class="neu-inset p-3" style="max-height: 160px; overflow-y: auto;">
+            <div class="row g-2">
+              {% for sk in skills %}
+                <div class="col-6 col-md-4 col-lg-3">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="skills" value="{{ sk.id }}" id="jsk_{{ sk.id }}">
+                    <label class="form-check-label small" for="jsk_{{ sk.id }}">{{ sk.name }}</label>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 mt-3">
+          <button type="submit" class="neu-btn neu-btn-accent">Publish Job</button>
+          <a href="{{ url_for('employer.manage_jobs') }}" class="neu-btn ms-2">Cancel</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

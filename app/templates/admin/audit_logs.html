@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Audit Logs — Admin | RuralConnect{% endblock %}
+{% block content %}
+<div class="container">
+  <h1 class="h3 fw-bold text-brand mb-3">Security Audit Logs</h1>
+  {% include "admin/_nav.html" %}
+  <div class="neu-card p-4 table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr><th>Time</th><th>Actor ID</th><th>Action</th><th>Target</th><th>Details</th><th>IP</th></tr></thead>
+      <tbody>
+        {% for l in logs %}
+          <tr>
+            <td class="small">{{ l.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>{{ l.actor_id or 'Anonymous' }}</td>
+            <td><code>{{ l.action }}</code></td>
+            <td class="small">{{ l.target_type or '' }} {{ l.target_id or '' }}</td>
+            <td class="small">{{ l.details or '' }}</td>
+            <td class="small">{{ l.ip_address or '' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

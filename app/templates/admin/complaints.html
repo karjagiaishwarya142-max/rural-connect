@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Complaints — Admin | RuralConnect{% endblock %}
+{% block content %}
+<div class="container">
+  <h1 class="h3 fw-bold text-brand mb-3">Complaints &amp; Fraud Reports</h1>
+  {% include "admin/_nav.html" %}
+  {% if complaints %}
+    <div class="d-flex flex-column gap-3">
+      {% for c in complaints %}
+        <div class="neu-card p-4">
+          <div class="d-flex justify-content-between mb-2">
+            <strong>{{ c.reason }}</strong>
+            <span class="neu-badge">{{ c.status }}</span>
+          </div>
+          <p class="small text-muted-rc mb-2">{{ c.description }}</p>
+          <form method="post" class="row g-2 align-items-center">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="complaint_id" value="{{ c.id }}">
+            <div class="col-md-3">
+              <select name="status" class="neu-select">
+                <option value="open" {% if c.status == 'open' %}selected{% endif %}>Open</option>
+                <option value="under_review" {% if c.status == 'under_review' %}selected{% endif %}>Under Review</option>
+                <option value="resolved" {% if c.status == 'resolved' %}selected{% endif %}>Resolved</option>
+                <option value="dismissed" {% if c.status == 'dismissed' %}selected{% endif %}>Dismissed</option>
+              </select>
+            </div>
+            <div class="col-md-6"><input type="text" name="admin_notes" value="{{ c.admin_notes or '' }}" class="neu-input" placeholder="Resolution notes"></div>
+            <div class="col-md-3"><button type="submit" class="neu-btn neu-btn-primary neu-btn-sm w-100">Save</button></div>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="neu-card p-5 text-center text-muted-rc">No complaints reported.</div>
+  {% endif %}
+</div>
+{% endblock %}

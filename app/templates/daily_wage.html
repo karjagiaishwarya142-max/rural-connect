@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ t('jobs.daily_wage_heading') }} — RuralConnect{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="neu-card p-4 mb-4">
+    <div class="row align-items-center g-3">
+      <div class="col-lg-8">
+        <span class="neu-badge neu-badge-daily mb-2"><i class="bi bi-hammer"></i> No Degree / No Resume Mandatory</span>
+        <h1 class="h3 fw-bold text-brand mb-1">{{ t('jobs.daily_wage_heading') }}</h1>
+        <p class="text-muted-rc mb-0">{{ t('jobs.daily_wage_subtitle') }}</p>
+      </div>
+      <div class="col-lg-4">
+        <form method="get" action="{{ url_for('jobs.daily_wage_jobs') }}" class="d-flex gap-2">
+          <input type="text" name="q" value="{{ filters.q }}" class="neu-input" placeholder="Mason, Driver, Farm, Helper...">
+          <button type="submit" class="neu-btn neu-btn-accent"><i class="bi bi-search"></i></button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Daily Wage Category Pills -->
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{{ url_for('jobs.daily_wage_jobs') }}" class="neu-btn neu-btn-sm {% if not filters.category_id %}neu-btn-primary{% endif %}">All Daily Wage</a>
+    {% for cat in categories if cat.is_daily_wage %}
+      <a href="{{ url_for('jobs.daily_wage_jobs', category_id=cat.id) }}" class="neu-btn neu-btn-sm {% if filters.category_id == cat.id|string %}neu-btn-primary{% endif %}">
+        <i class="bi {{ cat.icon }}"></i> {{ cat.name }}
+      </a>
+    {% endfor %}
+  </div>
+
+  {% if jobs %}
+    <div class="row g-4">
+      {% for job in jobs %}
+        <div class="col-md-6 col-lg-4">
+          {% include "_job_card.html" %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="neu-card p-5 text-center">
+      <div class="neu-icon-box mx-auto mb-3"><i class="bi bi-hammer"></i></div>
+      <h2 class="h5 fw-bold">No daily wage jobs found for this selection</h2>
+      <p class="text-muted-rc mb-3">Farmers, contractors, shops, and factories can post daily/weekly wage vacancies anytime.</p>
+      <a href="{{ url_for('jobs.daily_wage_jobs') }}" class="neu-btn">Show All Daily Wage Categories</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

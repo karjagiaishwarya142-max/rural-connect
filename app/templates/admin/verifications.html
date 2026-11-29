@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Verification Requests — Admin | RuralConnect{% endblock %}
+{% block content %}
+<div class="container">
+  <h1 class="h3 fw-bold text-brand mb-3">Employer Verification Requests</h1>
+  {% include "admin/_nav.html" %}
+
+  <div class="d-flex gap-2 mb-3">
+    <a href="{{ url_for('admin.verifications', status='pending') }}" class="neu-btn neu-btn-sm {% if status_filter == 'pending' %}neu-btn-primary{% endif %}">Pending</a>
+    <a href="{{ url_for('admin.verifications', status='approved') }}" class="neu-btn neu-btn-sm {% if status_filter == 'approved' %}neu-btn-primary{% endif %}">Approved</a>
+    <a href="{{ url_for('admin.verifications', status='rejected') }}" class="neu-btn neu-btn-sm {% if status_filter == 'rejected' %}neu-btn-primary{% endif %}">Rejected</a>
+    <a href="{{ url_for('admin.verifications', status='all') }}" class="neu-btn neu-btn-sm {% if status_filter == 'all' %}neu-btn-primary{% endif %}">All</a>
+  </div>
+
+  {% if verifications %}
+    <div class="d-flex flex-column gap-3">
+      {% for v in verifications %}
+        <div class="neu-card p-4">
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+            <div>
+              <h2 class="h6 fw-bold mb-1">{{ v.employer.business_name }} ({{ v.employer.employer_type_label }})</h2>
+              <div class="small text-muted-rc">Document: {{ v.document_type|replace('_', ' ')|title }} • Ref: {{ v.document_number_masked or 'N/A' }}</div>
+              <a href="{{ url_for('public.serve_private_file', subdir='verifications', filename=v.document_filename) }}" class="small fw-bold">View Uploaded Document</a>
+            </div>
+            <span class="neu-badge-status status-{{ v.status }}">{{ v.status|title }}</span>
+          </div>
+          {% if v.status == 'pending' %}
+            <form method="post" class="row g-2 align-items-center mt-2">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="verification_id" value="{{ v.id }}">
+              <div class="col-md-6">
+                <input type="text" name="reviewer_notes" class="neu-input" placeholder="Reviewer notes (optional)">
+              </div>
+              <div class="col-md-6 d-flex gap-2">
+                <button type="submit" name="decision" value="approved" class="neu-btn neu-btn-accent neu-btn-sm">Approve</button>
+                <button type="submit" name="decision" value="rejected" class="neu-btn neu-btn-danger neu-btn-sm">Reject</button>
+              </div>
+            </form>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="neu-card p-5 text-center text-muted-rc">No verification requests in this view.</div>
+  {% endif %}
+</div>
+{% endblock %}

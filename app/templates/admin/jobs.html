@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Job Moderation — Admin | RuralConnect{% endblock %}
+{% block content %}
+<div class="container">
+  <h1 class="h3 fw-bold text-brand mb-3">Job Moderation</h1>
+  {% include "admin/_nav.html" %}
+  <div class="neu-card p-4 table-responsive">
+    <table class="table align-middle mb-0">
+      <thead><tr><th>ID</th><th>Title</th><th>Employer</th><th>Status</th><th>Moderation</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for j in jobs %}
+          <tr>
+            <td>{{ j.id }}</td>
+            <td><a href="{{ url_for('jobs.job_details', job_id=j.id) }}" class="fw-semibold">{{ j.title }}</a></td>
+            <td>{{ j.employer.business_name }}</td>
+            <td>{{ j.status }}</td>
+            <td><span class="neu-badge-status status-{{ j.moderation_status }}">{{ j.moderation_status }}</span></td>
+            <td>
+              <form method="post" class="d-flex gap-1 flex-wrap">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="job_id" value="{{ j.id }}">
+                <button type="submit" name="action" value="approve" class="neu-btn neu-btn-sm">Approve</button>
+                <button type="submit" name="action" value="flag" class="neu-btn neu-btn-sm">Flag</button>
+                <button type="submit" name="action" value="remove" class="neu-btn neu-btn-danger neu-btn-sm">Remove</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Languages (35 Planned Indian Languages) — RuralConnect{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="neu-card p-4 mb-4">
+    <h1 class="h3 fw-bold text-brand mb-2">Multilingual Support</h1>
+    <p class="text-muted-rc mb-0">RuralConnect uses a centralized translation architecture supporting a planned target of 35 Indian languages. English, Hindi, and Kannada have complete starter UI translations; additional regional languages have starter navigation translations and fall back cleanly to English for untranslated strings.</p>
+  </div>
+
+  <div class="row g-3">
+    {% for lang in languages %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="{{ lang_switch_url(lang.code) }}" class="neu-card p-3 d-block h-100">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="fw-bold text-brand">{{ lang.native_name }}</span>
+            <span class="badge {% if lang.status == 'complete' %}bg-success{% elif lang.status == 'starter' %}bg-primary{% else %}bg-secondary{% endif %}">
+              {{ lang.status }}
+            </span>
+          </div>
+          <div class="small text-muted-rc">{{ lang.name }} ({{ lang.code }})</div>
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Business Profile — RuralConnect{% endblock %}
+{% block content %}
+<div class="container">
+  <h1 class="h3 fw-bold text-brand mb-4">Employer / Business Profile</h1>
+  <div class="neu-card p-4 p-md-5">
+    <form method="post" data-location-group>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="epBiz" class="form-label">Business / Employer Name *</label>
+          <input id="epBiz" type="text" name="business_name" value="{{ employer.business_name }}" class="neu-input" required>
+        </div>
+        <div class="col-md-6">
+          <label for="epType" class="form-label">Employer Type</label>
+          <select id="epType" name="employer_type" class="neu-select">
+            {% for code, label in employer_types %}
+              <option value="{{ code }}" {% if employer.employer_type == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label for="epContact" class="form-label">Contact Person</label>
+          <input id="epContact" type="text" name="contact_person" value="{{ employer.contact_person or '' }}" class="neu-input">
+        </div>
+        <div class="col-md-4">
+          <label for="epPhone" class="form-label">Contact Phone</label>
+          <input id="epPhone" type="tel" name="contact_phone" value="{{ employer.contact_phone }}" class="neu-input" required>
+        </div>
+        <div class="col-md-4">
+          <label for="epEmail" class="form-label">Business Email</label>
+          <input id="epEmail" type="email" name="email" value="{{ employer.email or '' }}" class="neu-input">
+        </div>
+        <div class="col-md-6">
+          <label for="epGst" class="form-label">GST / Registration Number (Optional)</label>
+          <input id="epGst" type="text" name="gst_or_reg_number" value="{{ employer.gst_or_reg_number or '' }}" class="neu-input">
+        </div>
+        <div class="col-md-6">
+          <label for="epWeb" class="form-label">Website (Optional)</label>
+          <input id="epWeb" type="url" name="website" value="{{ employer.website or '' }}" class="neu-input">
+        </div>
+        <div class="col-12">
+          <label for="epAddr" class="form-label">Address</label>
+          <input id="epAddr" type="text" name="address" value="{{ employer.address or '' }}" class="neu-input">
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label" for="epState">State / UT</label>
+          <select id="epState" name="state_id" class="neu-select" data-loc-level="state">
+            <option value="">Select State</option>
+            {% for st in states %}<option value="{{ st.id }}">{{ st.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="epDist">District</label>
+          <select id="epDist" name="district_id" class="neu-select" data-loc-level="district"><option value="">Select District</option></select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="epTaluk">Taluk</label>
+          <select id="epTaluk" name="taluk_id" class="neu-select" data-loc-level="taluk"><option value="">Select Taluk</option></select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label" for="epVillage">Village / City</label>
+          <select id="epVillage" name="village_id" class="neu-select" data-loc-level="village"><option value="">Select Village / City</option></select>
+        </div>
+
+        <div class="col-12">
+          <label for="epDesc" class="form-label">About Your Business / Work</label>
+          <textarea id="epDesc" name="description" class="neu-textarea">{{ employer.description or '' }}</textarea>
+        </div>
+        <div class="col-12">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="show_phone_publicly" id="showPh" {% if employer.show_phone_publicly %}checked{% endif %}>
+            <label class="form-check-label small" for="showPh">Allow job seekers to see my contact phone number on job listings</label>
+          </div>
+        </div>
+        <div class="col-12 mt-3">
+          <button type="submit" class="neu-btn neu-btn-primary">Save Business Profile</button>
+          <a href="{{ url_for('employer.dashboard') }}" class="neu-btn ms-2">Back</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

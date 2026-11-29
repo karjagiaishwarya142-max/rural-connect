@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block title %}{{ t('jobs.search_heading') }} — RuralConnect{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+      <h1 class="h3 fw-bold text-brand mb-1">{{ t('jobs.search_heading') }}</h1>
+      <p class="small text-muted-rc mb-0">{{ pagination.total }} matching job(s) found</p>
+    </div>
+    <a href="{{ url_for('jobs.daily_wage_jobs') }}" class="neu-btn neu-btn-accent neu-btn-sm">
+      <i class="bi bi-hammer"></i> {{ t('nav.daily_wage') }}
+    </a>
+  </div>
+
+  <div class="row g-4">
+    <!-- Filter Panel -->
+    <aside class="col-lg-3">
+      <form method="get" action="{{ url_for('jobs.browse_jobs') }}" class="neu-filter-panel" data-location-group>
+        <h2 class="h6 fw-bold mb-3"><i class="bi bi-funnel me-1"></i>{{ t('jobs.filters') }}</h2>
+
+        <div class="mb-3">
+          <label class="form-label" for="filterQ">Job Title / Keyword</label>
+          <input id="filterQ" type="text" name="q" value="{{ filters.q }}" class="neu-input" placeholder="Driver, Mason, Clerk...">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="filterCat">Category</label>
+          <select id="filterCat" name="category_id" class="neu-select">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+              <option value="{{ cat.id }}" {% if filters.category_id == cat.id|string %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="filterState">State / UT</label>
+          <select id="filterState" name="state_id" class="neu-select" data-loc-level="state">
+            <option value="">All India (All States &amp; UTs)</option>
+            {% for st in states %}
+              <option value="{{ st.id }}" {% if filters.state_id == st.id|string %}selected{% endif %}>{{ st.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="filterDistrict">District</label>
+          <select id="filterDistrict" name="district_id" class="neu-select" data-loc-level="district">
+            <option value="">All Districts</option>
+            {% for d in districts %}
+              <option value="{{ d.id }}" {% if filters.district_id == d.id|string %}selected{% endif %}>{{ d.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="filterTaluk">Taluk / Tehsil</label>
+          <select id="filterTaluk" name="taluk_id" class="neu-select" data-loc-level="taluk">
+            <option value="">All Taluks</option>
+            {% for tk in taluks %}
+              <option value="{{ tk.id }}" {% if filters.taluk_id == tk.id|string %}selected{% endif %}>{{ tk.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="filterLocText">Village / Town / City</label>
+          <input id="filterLocText" type="text" name="location_text" value="{{ filters.location_text }}" class="neu-input" placeholder="Village or city name">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="filterEdu">Education Level</label>
+          <select id="filterEdu" name="education" class="neu-select">
+            <option value="">Any Education</option>
+            {% for code, label in education_choices %}
+              <option value="{{ code }}" {% if filters.education == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="filterType">Job Type</label>
+          <select id="filterType" name="job_type" class="neu-select">
+            <option value="">All Job Types</option>
+            {% for code, label in job_types %}
+              <option value="{{ code }}" {% if filters.job_type == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="filterPeriod">Payment Period</label>
+          <select id="filterPeriod" name="payment_period" class="neu-select">
+            <option value="">Any Period</option>
+            {% for code, label in payment_periods %}
+              <option value="{{ code }}" {% if filters.payment_period == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label" for="filterSalMin">Min ₹</label>
+            <input id="filterSalMin" type="number" name="salary_min" value="{{ filters.salary_min }}" class="neu-input" placeholder="500">
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="filterSalMax">Max ₹</label>
+            <input id="filterSalMax" type="number" name="salary_max" value="{{ filters.salary_max }}" class="neu-input" placeholder="30000">
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="filterSkill">Skill</label>
+          <input id="filterSkill" type="text" name="skill" value="{{ filters.skill }}" class="neu-input" placeholder="Welding, Driving, Excel">
+        </div>
+
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" name="verified_only" value="1" id="verifiedOnly" {% if filters.verified_only %}checked{% endif %}>
+          <label class="form-check-label small fw-semibold" for="verifiedOnly">Verified Employers Only</label>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="sortSelect">{{ t('jobs.sort_by') }}</label>
+          <select id="sortSelect" name="sort" class="neu-select">
+            <option value="latest" {% if sort == 'latest' %}selected{% endif %}>{{ t('jobs.sort_latest') }}</option>
+            <option value="salary_asc" {% if sort == 'salary_asc' %}selected{% endif %}>{{ t('jobs.sort_salary_asc') }}</option>
+            <option value="salary_desc" {% if sort == 'salary_desc' %}selected{% endif %}>{{ t('jobs.sort_salary_desc') }}</option>
+            <option value="relevant" {% if sort == 'relevant' %}selected{% endif %}>{{ t('jobs.sort_relevant') }}</option>
+          </select>
+        </div>
+
+        <div class="d-grid gap-2">
+          <button type="submit" class="neu-btn neu-btn-primary">{{ t('jobs.apply_filters') }}</button>
+          <a href="{{ url_for('jobs.browse_jobs') }}" class="neu-btn neu-btn-sm">{{ t('jobs.clear_filters') }}</a>
+        </div>
+      </form>
+    </aside>
+
+    <!-- Job Results -->
+    <div class="col-lg-9">
+      {% if jobs %}
+        <div class="row g-4">
+          {% for job in jobs %}
+            <div class="col-md-6">
+              {% include "_job_card.html" %}
+            </div>
+          {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if pagination.pages > 1 %}
+          <nav class="mt-4 d-flex justify-content-center" aria-label="Job results pagination">
+            <ul class="pagination gap-2">
+              {% if pagination.has_prev %}
+                <li class="page-item">
+                  <a class="neu-btn neu-btn-sm" href="{{ url_for('jobs.browse_jobs', page=pagination.prev_num, q=filters.q, category_id=filters.category_id, state_id=filters.state_id, district_id=filters.district_id, sort=sort) }}">Previous</a>
+                </li>
+              {% endif %}
+              <li class="page-item d-flex align-items-center px-3 small fw-bold">
+                Page {{ pagination.page }} of {{ pagination.pages }}
+              </li>
+              {% if pagination.has_next %}
+                <li class="page-item">
+                  <a class="neu-btn neu-btn-sm" href="{{ url_for('jobs.browse_jobs', page=pagination.next_num, q=filters.q, category_id=filters.category_id, state_id=filters.state_id, district_id=filters.district_id, sort=sort) }}">Next</a>
+                </li>
+              {% endif %}
+            </ul>
+          </nav>
+        {% endif %}
+      {% else %}
+        <div class="neu-card p-5 text-center">
+          <div class="neu-icon-box mx-auto mb-3"><i class="bi bi-search"></i></div>
+          <h2 class="h5 fw-bold">No jobs match your current filters</h2>
+          <p class="text-muted-rc mb-3">Try clearing location or salary filters, or check Daily Wage Jobs.</p>
+          <div class="d-flex justify-content-center gap-2 flex-wrap">
+            <a href="{{ url_for('jobs.browse_jobs') }}" class="neu-btn">Reset Filters</a>
+            <a href="{{ url_for('jobs.daily_wage_jobs') }}" class="neu-btn neu-btn-accent">{{ t('nav.daily_wage') }}</a>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

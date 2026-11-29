@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="neu-card p-4 p-md-5">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+          <span class="neu-badge mb-3">
+            <i class="bi bi-geo-alt-fill text-success"></i> All India • {{ live_stats.states_covered }} States &amp; UTs
+          </span>
+          <h1 class="display-5 hero-title mb-3">{{ t('hero.headline') }}</h1>
+          <p class="lead text-muted-rc mb-4">{{ t('hero.subtitle') }}</p>
+
+          <!-- Search Bar -->
+          <form action="{{ url_for('jobs.browse_jobs') }}" method="get" class="neu-search-bar mb-4">
+            <div class="row g-2 align-items-center">
+              <div class="col-md-5">
+                <label for="heroQ" class="visually-hidden">Job title or skill</label>
+                <input id="heroQ" type="text" name="q" class="neu-input" placeholder="{{ t('hero.job_title_placeholder') }}">
+              </div>
+              <div class="col-md-4">
+                <label for="heroLoc" class="visually-hidden">Location</label>
+                <input id="heroLoc" type="text" name="location_text" class="neu-input" placeholder="{{ t('hero.location_placeholder') }}">
+              </div>
+              <div class="col-md-3 d-grid">
+                <button type="submit" class="neu-btn neu-btn-accent">
+                  <i class="bi bi-search"></i> {{ t('hero.search_btn') }}
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <div class="d-flex flex-wrap gap-3">
+            <a href="{{ url_for('auth.register', role='seeker') }}" class="neu-btn neu-btn-primary">
+              <i class="bi bi-person-plus-fill"></i> {{ t('hero.register_seeker') }}
+            </a>
+            <a href="{{ url_for('auth.register', role='employer') }}" class="neu-btn">
+              <i class="bi bi-building-add"></i> {{ t('hero.register_employer') }}
+            </a>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="neu-inset p-4">
+            <h2 class="h6 fw-bold text-uppercase text-muted-rc mb-3">Live Platform Snapshot</h2>
+            <div class="row g-3">
+              <div class="col-6">
+                <div class="neu-stat-card text-center">
+                  <div class="fs-3 fw-800 text-brand">{{ live_stats.active_jobs }}</div>
+                  <div class="small text-muted-rc">Active Jobs</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="neu-stat-card text-center">
+                  <div class="fs-3 fw-800 text-success">{{ live_stats.daily_wage_jobs }}</div>
+                  <div class="small text-muted-rc">Daily Wage</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="neu-stat-card text-center">
+                  <div class="fs-3 fw-800 text-brand">{{ live_stats.categories }}</div>
+                  <div class="small text-muted-rc">Categories</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="neu-stat-card text-center">
+                  <div class="fs-3 fw-800 text-success">{{ live_stats.states_covered }}</div>
+                  <div class="small text-muted-rc">States &amp; UTs</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Popular Categories -->
+  <section class="my-5">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+      <h2 class="h4 fw-bold mb-0">{{ t('home.popular_categories') }}</h2>
+      <a href="{{ url_for('jobs.categories_page') }}" class="neu-btn neu-btn-sm">All Categories <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-3">
+      {% for cat in popular_categories %}
+        <div class="col-6 col-md-3">
+          <a href="{{ url_for('jobs.browse_jobs', category_id=cat.id) }}" class="neu-card p-3 d-flex align-items-center gap-3 h-100 text-decoration-none">
+            <div class="neu-icon-box"><i class="bi {{ cat.icon or 'bi-briefcase' }}"></i></div>
+            <div>
+              <div class="fw-bold small text-brand">{{ cat.name }}</div>
+              {% if cat.is_daily_wage %}
+                <span class="badge bg-warning-subtle text-dark" style="font-size: 0.68rem;">Daily Wage</span>
+              {% endif %}
+            </div>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Daily Wage Opportunities -->
+  <section class="my-5">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+      <div>
+        <h2 class="h4 fw-bold mb-1"><i class="bi bi-hammer text-success me-2"></i>{{ t('home.daily_wage_section') }}</h2>
+        <p class="small text-muted-rc mb-0">{{ t('jobs.daily_wage_subtitle') }}</p>
+      </div>
+      <a href="{{ url_for('jobs.daily_wage_jobs') }}" class="neu-btn neu-btn-accent neu-btn-sm">{{ t('home.view_daily_wage') }}</a>
+    </div>
+    {% if daily_wage_jobs %}
+      <div class="row g-4">
+        {% for job in daily_wage_jobs %}
+          <div class="col-md-6 col-lg-3">
+            {% include "_job_card.html" %}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="neu-inset p-4 text-center">
+        <p class="fw-semibold mb-1">No daily wage jobs posted yet.</p>
+        <p class="small text-muted-rc mb-3">Contractors, farmers, shops, and factories can post daily wage vacancies in under 2 minutes.</p>
+        <a href="{{ url_for('auth.register', role='employer') }}" class="neu-btn neu-btn-sm neu-btn-primary">Post a Daily Wage Job</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- Latest Job Vacancies -->
+  <section class="my-5">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+      <h2 class="h4 fw-bold mb-0">{{ t('home.latest_jobs') }}</h2>
+      <a href="{{ url_for('jobs.browse_jobs') }}" class="neu-btn neu-btn-sm">{{ t('home.view_all_jobs') }} <i class="bi bi-arrow-right"></i></a>
+    </div>
+    {% if latest_jobs %}
+      <div class="row g-4">
+        {% for job in latest_jobs %}
+          <div class="col-md-6 col-lg-4">
+            {% include "_job_card.html" %}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="neu-card p-5 text-center">
+        <div class="neu-icon-box mx-auto mb-3"><i class="bi bi-briefcase"></i></div>
+        <h3 class="h5 fw-bold">{{ t('home.no_jobs_title') }}</h3>
+        <p class="text-muted-rc mb-3">{{ t('home.no_jobs_desc') }}</p>
+        <a href="{{ url_for('auth.register', role='employer') }}" class="neu-btn neu-btn-primary">{{ t('hero.register_employer') }}</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- How RuralConnect Works -->
+  <section class="my-5">
+    <h2 class="h4 fw-bold mb-3 text-center">{{ t('home.how_it_works') }}</h2>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="neu-card p-4 h-100 text-center">
+          <div class="neu-icon-box mx-auto mb-3"><i class="bi bi-person-check"></i></div>
+          <h3 class="h6 fw-bold">1. Simple Registration</h3>
+          <p class="small text-muted-rc mb-0">Sign up with just your mobile number and name. Resumes are optional for daily wage and general work.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="neu-card p-4 h-100 text-center">
+          <div class="neu-icon-box mx-auto mb-3"><i class="bi bi-geo-alt"></i></div>
+          <h3 class="h6 fw-bold">2. Search Local or Across India</h3>
+          <p class="small text-muted-rc mb-0">Filter by Village, Taluk, District, State, salary, payment period, and skill in your preferred language.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="neu-card p-4 h-100 text-center">
+          <div class="neu-icon-box mx-auto mb-3"><i class="bi bi-telephone-outbound"></i></div>
+          <h3 class="h6 fw-bold">3. Apply Online or Call Directly</h3>
+          <p class="small text-muted-rc mb-0">Submit an online application and track updates, or tap Call Employer directly from your phone.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Benefits & Trust -->
+  <section class="my-5">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="neu-card p-4 h-100">
+          <h3 class="h5 fw-bold text-brand mb-3"><i class="bi bi-people-fill me-2"></i>{{ t('home.benefits_seekers') }}</h3>
+          <ul class="small text-muted-rc ps-3 mb-0">
+            <li class="mb-2">Open to graduates, ITI/diploma holders, and non-formally educated workers alike.</li>
+            <li class="mb-2">Direct phone call option for fast hiring without complex paperwork.</li>
+            <li>Track every application status transparently.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="neu-card p-4 h-100">
+          <h3 class="h5 fw-bold text-brand mb-3"><i class="bi bi-buildings-fill me-2"></i>{{ t('home.benefits_employers') }}</h3>
+          <ul class="small text-muted-rc ps-3 mb-0">
+            <li class="mb-2">Built for factories, shops, contractors, farmers, hotels, and companies.</li>
+            <li class="mb-2">Control phone visibility and manage applicants in one dashboard.</li>
+            <li>Earn a Verified Employer badge by submitting official business documents.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="neu-card p-4 h-100">
+          <h3 class="h5 fw-bold text-brand mb-3"><i class="bi bi-shield-lock-fill me-2"></i>{{ t('home.trust_safety') }}</h3>
+          <ul class="small text-muted-rc ps-3 mb-0">
+            <li class="mb-2">Admin-reviewed employer verification — no fake badges.</li>
+            <li class="mb-2">Report suspicious jobs with one click; moderators act swiftly.</li>
+            <li>Private documents are access-controlled and never publicly exposed.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Call to Action -->
+  <section class="my-5">
+    <div class="neu-card p-4 p-md-5 text-center">
+      <h2 class="h3 fw-bold text-brand mb-2">{{ t('home.cta_title') }}</h2>
+      <p class="text-muted-rc mb-4">{{ t('home.cta_subtitle') }}</p>
+      <div class="d-flex justify-content-center flex-wrap gap-3">
+        <a href="{{ url_for('jobs.browse_jobs') }}" class="neu-btn neu-btn-accent">{{ t('nav.find_jobs') }}</a>
+        <a href="{{ url_for('auth.register') }}" class="neu-btn neu-btn-primary">{{ t('nav.register') }}</a>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

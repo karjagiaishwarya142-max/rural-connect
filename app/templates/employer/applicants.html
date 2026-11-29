@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Applicants — RuralConnect{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <h1 class="h3 fw-bold text-brand mb-0">Job Applicants</h1>
+    <a href="{{ url_for('employer.dashboard') }}" class="neu-btn neu-btn-sm">Back to Dashboard</a>
+  </div>
+
+  <form method="get" class="neu-card p-3 mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label small" for="apJob">Filter by Job</label>
+        <select id="apJob" name="job_id" class="neu-select">
+          <option value="">All Jobs</option>
+          {% for j in employer_jobs %}
+            <option value="{{ j.id }}" {% if selected_job_id == j.id %}selected{% endif %}>{{ j.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small" for="apStatus">Status</label>
+        <select id="apStatus" name="status" class="neu-select">
+          <option value="">All Statuses</option>
+          {% for code, label in statuses %}
+            <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 d-grid">
+        <button type="submit" class="neu-btn neu-btn-primary neu-btn-sm">Filter</button>
+      </div>
+    </div>
+  </form>
+
+  {% if applications %}
+    <div class="d-flex flex-column gap-3">
+      {% for app in applications %}
+        <div class="neu-card p-4">
+          <div class="row align-items-center g-3">
+            <div class="col-md-6">
+              <h2 class="h6 fw-bold mb-1">
+                <a href="{{ url_for('employer.candidate_details', app_id=app.id) }}" class="text-brand">{{ app.seeker.user.full_name }}</a>
+              </h2>
+              <div class="small text-muted-rc">Job: <strong>{{ app.job.title }}</strong> • {{ app.seeker.education_label }} • {{ app.seeker.experience_years }} yrs exp</div>
+              <div class="small text-muted-rc">Location: {{ app.seeker.location_text }}</div>
+              {% if app.cover_note %}<div class="small mt-1 fst-italic">"{{ app.cover_note }}"</div>{% endif %}
+            </div>
+            <div class="col-md-6 d-flex flex-wrap justify-content-md-end align-items-center gap-2">
+              <span class="neu-badge-status status-{{ app.status }}">{{ app.status_label }}</span>
+              <a href="tel:{{ app.seeker.user.phone }}" class="neu-btn neu-btn-accent neu-btn-sm"><i class="bi bi-telephone-fill"></i> Call</a>
+              <a href="{{ url_for('employer.candidate_details', app_id=app.id) }}" class="neu-btn neu-btn-sm">View Profile</a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="neu-card p-5 text-center text-muted-rc">No applicants match your filters.</div>
+  {% endif %}
+</div>
+{% endblock %}

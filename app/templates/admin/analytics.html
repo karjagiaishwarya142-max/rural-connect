@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Analytics — Admin | RuralConnect{% endblock %}
+{% block content %}
+<div class="container">
+  <h1 class="h3 fw-bold text-brand mb-3">Platform Analytics</h1>
+  {% include "admin/_nav.html" %}
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="neu-card p-4 h-100">
+        <h2 class="h5 fw-bold mb-3">Active Jobs by Category</h2>
+        {% if categories_breakdown %}
+          {% for item in categories_breakdown %}
+            <div class="d-flex justify-content-between py-2 border-bottom">
+              <span>{{ item.name }}</span>
+              <strong>{{ item.count }}</strong>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="small text-muted-rc">No active jobs yet.</p>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="neu-card p-4 h-100">
+        <h2 class="h5 fw-bold mb-3">Applications by Status</h2>
+        {% for label, count in app_status_breakdown.items() %}
+          <div class="d-flex justify-content-between py-2 border-bottom">
+            <span>{{ label }}</span>
+            <strong>{{ count }}</strong>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
