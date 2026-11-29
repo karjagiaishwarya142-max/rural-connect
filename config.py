@@ -7,11 +7,13 @@ load_dotenv(BASE_DIR / ".env", override=True)
 
 
 def normalize_database_url(url: str | None) -> str | None:
-    """Normalize Render/Heroku style postgres:// URLs for SQLAlchemy."""
+    """Normalize provider database URLs (postgres:// -> postgresql://, mysql:// -> mysql+pymysql://)."""
     if not url:
         return url
     if url.startswith("postgres://"):
         return url.replace("postgres://", "postgresql://", 1)
+    if url.startswith("mysql://"):
+        return url.replace("mysql://", "mysql+pymysql://", 1)
     return url
 
 
