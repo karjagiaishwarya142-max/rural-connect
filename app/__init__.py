@@ -133,6 +133,19 @@ def create_app(config_name: str | None = None) -> Flask:
     return app
 
 
+_wsgi_app = None
+
+
+def __getattr__(name: str):
+    """Support `gunicorn app:app` as well as `gunicorn run:app` lazily."""
+    global _wsgi_app
+    if name == "app":
+        if _wsgi_app is None:
+            _wsgi_app = create_app()
+        return _wsgi_app
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
 def _configure_logging(app: Flask) -> None:
     level = logging.DEBUG if app.config.get("DEBUG") else logging.INFO
     logging.basicConfig(
