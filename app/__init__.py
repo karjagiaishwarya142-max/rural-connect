@@ -1,12 +1,15 @@
 import logging
 import os
+import sys
 from pathlib import Path
 from urllib.parse import urlencode
 from flask import Flask, jsonify, render_template, request
 from flask_login import current_user
+from flask_migrate import upgrade as alembic_upgrade
+from sqlalchemy import inspect as sa_inspect
 from config import config_by_name
 from app.extensions import csrf, db, limiter, login_manager, migrate
-from app.models import User
+from app.models import JobCategory, User
 from app.services.notifications import get_unread_count
 from app.services.seeding import seed_all
 from app.services.translation import (
@@ -130,7 +133,33 @@ def create_app(config_name: str | None = None) -> Flask:
         return render_template("pages/error.html", code=500, title="Something Went Wrong", message="An unexpected error occurred. Please try again shortly."), 500
 
     _register_cli(app)
+
+    # On Render (or when AUTO_MIGRATE=1), safely run Alembic upgrade + initial seed on a fresh DB.
+    if (
+        env_name != "testing"
+        and "db" not in sys.argv
+        and (os.environ.get("RENDER") == "true" or os.environ.get("AUTO_MIGRATE") == "1")
+    ):
+        _ensure_schema_and_seed(app)
+
     return app
+
+
+def _ensure_schema_and_seed(app: Flask) -> None:
+    """Safely apply pending Alembic migrations and initial seed data without dropping tables."""
+    migrations_dir = str(Path(__file__).resolve().parent.parent / "migrations")
+    with app.app_context():
+        try:
+            inspector = sa_inspect(db.engine)
+            if not inspector.has_table("job_categories"):
+                app.logger.info("Fresh database detected; running Alembic db upgrade...")
+                alembic_upgrade(directory=migrations_dir)
+            if sa_inspect(db.engine).has_table("job_categories") and JobCategory.query.first() is None:
+                app.logger.info("Seeding initial All-India locations, categories, and skills...")
+                seed_all()
+        except Exception as exc:
+            db.session.rollback()
+            app.logger.warning("Startup migration/seed check encountered an error: %s", exc)
 
 
 _wsgi_app = None
