@@ -31,8 +31,8 @@
     "job_title_placeholder": "काम का नाम या कौशल (जैसे ड्राइवर, इलेक्ट्रीशियन, क्लर्क)",
     "location_placeholder": "गांव, तालुका, जिला या राज्य",
     "search_btn": "नौकरी खोजें",
-    "register_seeker": "नौकरी खोजने के लिए रजिस्टर करें",
-    "register_employer": "नियोक्ता के रूप में रजिस्टर करें"
+    "register_seeker": "नौकरी खोजने वाले (Job Finder) के रूप में रजिस्टर करें",
+    "register_employer": "नौकरी देने वाले (Job Giver) के रूप में रजिस्टर करें"
   },
   "home": {
     "popular_categories": "लोकप्रिय कार्य श्रेणियां",

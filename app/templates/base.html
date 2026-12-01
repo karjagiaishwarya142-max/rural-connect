@@ -91,7 +91,12 @@
               </form>
             {% else %}
               <a href="{{ url_for('auth.login') }}" class="neu-btn neu-btn-sm">{{ t('nav.login') }}</a>
-              <a href="{{ url_for('auth.register') }}" class="neu-btn neu-btn-primary neu-btn-sm">{{ t('nav.register') }}</a>
+              <a href="{{ url_for('auth.register_job_finder') }}" class="neu-btn neu-btn-accent neu-btn-sm">
+                <i class="bi bi-person-plus-fill"></i> Job Finder
+              </a>
+              <a href="{{ url_for('auth.register_job_giver') }}" class="neu-btn neu-btn-primary neu-btn-sm">
+                <i class="bi bi-building-add"></i> Job Giver
+              </a>
             {% endif %}
           </div>
         </div>

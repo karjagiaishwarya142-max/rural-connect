@@ -21,13 +21,13 @@ def search_jobs(filters: dict, page: int = 1, per_page: int = 12, sort: str = "l
     q = (filters.get("q") or "").strip()
     if q:
         like_q = f"%{q}%"
-        query = query.outerjoin(Job.skills).filter(
+        query = query.filter(
             or_(
                 Job.title.ilike(like_q),
                 Job.description.ilike(like_q),
                 EmployerProfile.business_name.ilike(like_q),
                 JobCategory.name.ilike(like_q),
-                Skill.name.ilike(like_q),
+                Job.skills.any(Skill.name.ilike(like_q)),
             )
         )
 
@@ -131,8 +131,6 @@ def search_jobs(filters: dict, page: int = 1, per_page: int = 12, sort: str = "l
 
     if filters.get("verified_only"):
         query = query.filter(EmployerProfile.is_verified.is_(True))
-
-    query = query.distinct()
 
     if sort == "salary_asc":
         query = query.order_by(

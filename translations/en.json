@@ -31,8 +31,8 @@
     "job_title_placeholder": "Job title, skill, or work (e.g. Driver, Electrician, Clerk)",
     "location_placeholder": "Village, Taluk, District, or State",
     "search_btn": "Search Jobs",
-    "register_seeker": "Register as Job Seeker",
-    "register_employer": "Register as Employer"
+    "register_seeker": "Register as Job Finder",
+    "register_employer": "Register as Job Giver"
   },
   "home": {
     "popular_categories": "Popular Job Categories",

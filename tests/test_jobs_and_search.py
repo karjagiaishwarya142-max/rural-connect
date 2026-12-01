@@ -147,3 +147,12 @@ def test_job_search_location_salary_and_daily_wage_filters(client, create_users,
     locs = client.get("/api/locations?level=state").get_json()
     assert len(locs["locations"]) == 36
     assert mh_id is not None
+
+    # Keyword + all sort orders work cleanly without SQL DISTINCT errors
+    for sort_key in ("latest", "salary_asc", "salary_desc", "relevant"):
+        resp = client.get(f"/jobs?q=Mason&sort={sort_key}")
+        assert resp.status_code == 200
+        assert b"Building Mason" in resp.data
+        api_resp = client.get(f"/api/jobs?q=Mason&sort={sort_key}")
+        assert api_resp.status_code == 200
+        assert len(api_resp.get_json()["jobs"]) == 1

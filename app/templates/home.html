@@ -32,10 +32,10 @@
           </form>
 
           <div class="d-flex flex-wrap gap-3">
-            <a href="{{ url_for('auth.register', role='seeker') }}" class="neu-btn neu-btn-primary">
+            <a href="{{ url_for('auth.register_job_finder') }}" class="neu-btn neu-btn-accent">
               <i class="bi bi-person-plus-fill"></i> {{ t('hero.register_seeker') }}
             </a>
-            <a href="{{ url_for('auth.register', role='employer') }}" class="neu-btn">
+            <a href="{{ url_for('auth.register_job_giver') }}" class="neu-btn neu-btn-primary">
               <i class="bi bi-building-add"></i> {{ t('hero.register_employer') }}
             </a>
           </div>
@@ -120,7 +120,7 @@
       <div class="neu-inset p-4 text-center">
         <p class="fw-semibold mb-1">No daily wage jobs posted yet.</p>
         <p class="small text-muted-rc mb-3">Contractors, farmers, shops, and factories can post daily wage vacancies in under 2 minutes.</p>
-        <a href="{{ url_for('auth.register', role='employer') }}" class="neu-btn neu-btn-sm neu-btn-primary">Post a Daily Wage Job</a>
+        <a href="{{ url_for('auth.register_job_giver') }}" class="neu-btn neu-btn-sm neu-btn-primary">Post a Daily Wage Job</a>
       </div>
     {% endif %}
   </section>
@@ -144,7 +144,7 @@
         <div class="neu-icon-box mx-auto mb-3"><i class="bi bi-briefcase"></i></div>
         <h3 class="h5 fw-bold">{{ t('home.no_jobs_title') }}</h3>
         <p class="text-muted-rc mb-3">{{ t('home.no_jobs_desc') }}</p>
-        <a href="{{ url_for('auth.register', role='employer') }}" class="neu-btn neu-btn-primary">{{ t('hero.register_employer') }}</a>
+        <a href="{{ url_for('auth.register_job_giver') }}" class="neu-btn neu-btn-primary">{{ t('hero.register_employer') }}</a>
       </div>
     {% endif %}
   </section>
@@ -219,8 +219,9 @@
       <h2 class="h3 fw-bold text-brand mb-2">{{ t('home.cta_title') }}</h2>
       <p class="text-muted-rc mb-4">{{ t('home.cta_subtitle') }}</p>
       <div class="d-flex justify-content-center flex-wrap gap-3">
-        <a href="{{ url_for('jobs.browse_jobs') }}" class="neu-btn neu-btn-accent">{{ t('nav.find_jobs') }}</a>
-        <a href="{{ url_for('auth.register') }}" class="neu-btn neu-btn-primary">{{ t('nav.register') }}</a>
+        <a href="{{ url_for('jobs.browse_jobs') }}" class="neu-btn">{{ t('nav.find_jobs') }}</a>
+        <a href="{{ url_for('auth.register_job_finder') }}" class="neu-btn neu-btn-accent">{{ t('hero.register_seeker') }}</a>
+        <a href="{{ url_for('auth.register_job_giver') }}" class="neu-btn neu-btn-primary">{{ t('hero.register_employer') }}</a>
       </div>
     </div>
   </section>

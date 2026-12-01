@@ -37,9 +37,13 @@
           </div>
         </form>
 
-        <p class="small text-center mt-4 mb-0">
-          {{ t('auth.no_account') }} <a href="{{ url_for('auth.register') }}" class="fw-bold">{{ t('nav.register') }}</a>
-        </p>
+        <div class="small text-center mt-4 mb-0">
+          {{ t('auth.no_account') }}
+          <div class="d-flex justify-content-center gap-2 flex-wrap mt-2">
+            <a href="{{ url_for('auth.register_job_finder') }}" class="neu-btn neu-btn-accent neu-btn-sm">Register as Job Finder</a>
+            <a href="{{ url_for('auth.register_job_giver') }}" class="neu-btn neu-btn-sm">Register as Job Giver</a>
+          </div>
+        </div>
       </div>
     </div>
   </div>

@@ -19,23 +19,22 @@ def _is_safe_redirect_url(target: str | None) -> bool:
     return not parsed.netloc and not parsed.scheme and target.startswith("/")
 
 
-@auth_bp.route("/register", methods=["GET", "POST"])
-@limiter.limit("10 per minute")
-def register():
+def _handle_registration(forced_role: str | None = None, template_name: str = "auth/register.html"):
+    """Shared registration handler for Job Finder (seeker) and Job Giver (employer)."""
     if current_user.is_authenticated:
         return redirect(url_for("public.dashboard_redirect"))
 
     states = Location.query.filter_by(level="state").order_by(Location.name.asc()).all()
-    selected_role = request.args.get("role", "seeker")
+    selected_role = forced_role or request.args.get("role", "seeker")
     if selected_role not in ("seeker", "employer"):
         selected_role = "seeker"
 
     if request.method == "POST":
-        role = (request.form.get("role") or "seeker").strip().lower()
+        role = (forced_role or request.form.get("role") or "seeker").strip().lower()
         # Public registration can NEVER create an admin account
         if role not in ("seeker", "employer"):
             flash("Invalid account type selected.", "danger")
-            return render_template("auth/register.html", states=states, selected_role="seeker"), 400
+            return render_template(template_name, states=states, selected_role="seeker"), 400
 
         full_name = (request.form.get("full_name") or "").strip()
         raw_phone = (request.form.get("phone") or "").strip()
@@ -47,26 +46,26 @@ def register():
         phone = normalize_indian_phone(raw_phone)
         if not full_name or len(full_name) < 2:
             flash("Please enter your full name.", "danger")
-            return render_template("auth/register.html", states=states, selected_role=role), 400
+            return render_template(template_name, states=states, selected_role=role), 400
         if not phone:
             flash("Please enter a valid 10-digit Indian mobile number.", "danger")
-            return render_template("auth/register.html", states=states, selected_role=role), 400
+            return render_template(template_name, states=states, selected_role=role), 400
         if len(password) < 8:
             flash("Password must be at least 8 characters long.", "danger")
-            return render_template("auth/register.html", states=states, selected_role=role), 400
+            return render_template(template_name, states=states, selected_role=role), 400
         if password != confirm_password:
             flash("Passwords do not match.", "danger")
-            return render_template("auth/register.html", states=states, selected_role=role), 400
+            return render_template(template_name, states=states, selected_role=role), 400
         if not consent:
             flash("Please accept the Privacy Policy and Terms & Conditions to register.", "danger")
-            return render_template("auth/register.html", states=states, selected_role=role), 400
+            return render_template(template_name, states=states, selected_role=role), 400
 
         if User.query.filter_by(phone=phone).first():
             flash("An account with this mobile number already exists.", "warning")
-            return render_template("auth/register.html", states=states, selected_role=role), 409
+            return render_template(template_name, states=states, selected_role=role), 409
         if email and User.query.filter_by(email=email).first():
             flash("An account with this email address already exists.", "warning")
-            return render_template("auth/register.html", states=states, selected_role=role), 409
+            return render_template(template_name, states=states, selected_role=role), 409
 
         # Location resolution (most specific provided)
         loc_id = (
@@ -134,7 +133,38 @@ def register():
         flash("Account created successfully! Welcome to RuralConnect.", "success")
         return redirect(url_for("public.dashboard_redirect"))
 
-    return render_template("auth/register.html", states=states, selected_role=selected_role)
+    return render_template(template_name, states=states, selected_role=selected_role)
+
+
+@auth_bp.route("/register", methods=["GET", "POST"])
+@limiter.limit("10 per minute")
+def register():
+    if current_user.is_authenticated:
+        return redirect(url_for("public.dashboard_redirect"))
+
+    if request.method == "GET":
+        role_param = (request.args.get("role") or "").strip().lower()
+        if role_param == "seeker":
+            return redirect(url_for("auth.register_job_finder"))
+        if role_param == "employer":
+            return redirect(url_for("auth.register_job_giver"))
+        return render_template("auth/register_choice.html")
+
+    return _handle_registration(forced_role=None, template_name="auth/register.html")
+
+
+@auth_bp.route("/register/job-finder", methods=["GET", "POST"])
+@limiter.limit("10 per minute")
+def register_job_finder():
+    """Dedicated Job Finder (Job Seeker) registration page."""
+    return _handle_registration(forced_role="seeker", template_name="auth/register_finder.html")
+
+
+@auth_bp.route("/register/job-giver", methods=["GET", "POST"])
+@limiter.limit("10 per minute")
+def register_job_giver():
+    """Dedicated Job Giver (Employer) registration page."""
+    return _handle_registration(forced_role="employer", template_name="auth/register_giver.html")
 
 
 @auth_bp.route("/login", methods=["GET", "POST"])

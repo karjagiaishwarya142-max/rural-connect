@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Job Finder Registration — RuralConnect{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div class="neu-card p-4 p-md-5">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <span class="neu-badge neu-badge-verified"><i class="bi bi-person-check-fill"></i> Job Finder Account</span>
+          <a href="{{ url_for('auth.register_job_giver') }}" class="small fw-bold text-brand">
+            Want to hire workers? Register as Job Giver <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+
+        <h1 class="h3 fw-bold text-brand mb-1">Job Finder Registration</h1>
+        <p class="small text-muted-rc mb-4">Create your free Job Finder profile to apply online or call employers directly. No resume required for daily wage work.</p>
+
+        <form method="post" action="{{ url_for('auth.register_job_finder') }}" data-location-group>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="role" value="seeker">
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="jfName" class="form-label">{{ t('auth.full_name') }} *</label>
+              <input id="jfName" type="text" name="full_name" class="neu-input" required placeholder="e.g. Ramesh Kumar">
+            </div>
+            <div class="col-md-6">
+              <label for="jfPhone" class="form-label">{{ t('auth.phone') }} *</label>
+              <input id="jfPhone" type="tel" name="phone" class="neu-input" required placeholder="10-digit mobile number">
+            </div>
+            <div class="col-12">
+              <label for="jfEmail" class="form-label">{{ t('auth.email') }}</label>
+              <input id="jfEmail" type="email" name="email" class="neu-input" placeholder="Optional email address">
+            </div>
+            <div class="col-md-6">
+              <label for="jfPw" class="form-label">{{ t('auth.password') }} * (min 8 chars)</label>
+              <input id="jfPw" type="password" name="password" class="neu-input" required minlength="8">
+            </div>
+            <div class="col-md-6">
+              <label for="jfPw2" class="form-label">{{ t('auth.confirm_password') }} *</label>
+              <input id="jfPw2" type="password" name="confirm_password" class="neu-input" required minlength="8">
+            </div>
+
+            <div class="col-md-6">
+              <label for="jfEdu" class="form-label">Education Level</label>
+              <select id="jfEdu" name="education_level" class="neu-select">
+                <option value="no_formal">No formal education</option>
+                <option value="primary">Primary education</option>
+                <option value="10th">10th</option>
+                <option value="puc_12th">PUC / 12th</option>
+                <option value="iti">ITI</option>
+                <option value="diploma">Diploma</option>
+                <option value="degree">Degree</option>
+                <option value="postgraduate">Postgraduate</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label for="jfWorkPref" class="form-label">Work Preference</label>
+              <select id="jfWorkPref" name="work_preference" class="neu-select">
+                <option value="any">Any suitable work</option>
+                <option value="daily_wage">Daily wage</option>
+                <option value="full_time">Full-time</option>
+                <option value="part_time">Part-time</option>
+                <option value="temporary">Temporary / Contract</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label for="jfState" class="form-label">State / Union Territory</label>
+              <select id="jfState" name="state_id" class="neu-select" data-loc-level="state">
+                <option value="">Select State / UT</option>
+                {% for st in states %}
+                  <option value="{{ st.id }}">{{ st.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label for="jfDist" class="form-label">District</label>
+              <select id="jfDist" name="district_id" class="neu-select" data-loc-level="district">
+                <option value="">Select District</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label for="jfTaluk" class="form-label">Taluk / Tehsil</label>
+              <select id="jfTaluk" name="taluk_id" class="neu-select" data-loc-level="taluk">
+                <option value="">Select Taluk / Tehsil</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label for="jfVillage" class="form-label">Village / City</label>
+              <select id="jfVillage" name="village_id" class="neu-select" data-loc-level="village">
+                <option value="">Select Village / City</option>
+              </select>
+            </div>
+
+            <div class="col-12 mt-3">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="data_consent" id="jfConsent" required>
+                <label class="form-check-label small" for="jfConsent">
+                  {{ t('auth.consent_label') }} (<a href="{{ url_for('public.privacy') }}" target="_blank">Privacy Policy</a> &amp; <a href="{{ url_for('public.terms') }}" target="_blank">Terms</a>)
+                </label>
+              </div>
+            </div>
+
+            <div class="col-12 mt-3 d-grid">
+              <button type="submit" class="neu-btn neu-btn-accent">Create Job Finder Account</button>
+            </div>
+          </div>
+        </form>
+
+        <p class="small text-center mt-4 mb-0">
+          {{ t('auth.have_account') }} <a href="{{ url_for('auth.login') }}" class="fw-bold">{{ t('nav.login') }}</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

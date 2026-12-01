@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Choose Registration Type — RuralConnect{% endblock %}
+{% block content %}
+<div class="container py-3">
+  <div class="text-center mb-4">
+    <h1 class="h2 fw-bold text-brand mb-2">{{ t('auth.register_title') }}</h1>
+    <p class="text-muted-rc mb-0">Choose whether you are looking for work or hiring workers.</p>
+  </div>
+
+  <div class="row g-4 justify-content-center">
+    <!-- Job Finder Card -->
+    <div class="col-md-5">
+      <div class="neu-card p-4 p-md-5 h-100 d-flex flex-column text-center">
+        <div class="neu-icon-box mx-auto mb-3" style="width:64px;height:64px;font-size:1.8rem;">
+          <i class="bi bi-person-badge-fill text-success"></i>
+        </div>
+        <h2 class="h4 fw-bold text-brand mb-2">Job Finder (Job Seeker)</h2>
+        <p class="small text-muted-rc mb-4">For individuals looking for daily wage work, factory jobs, driving, farming, shop jobs, or office roles. No resume required for labour work.</p>
+        <a href="{{ url_for('auth.register_job_finder') }}" class="neu-btn neu-btn-accent mt-auto w-100">
+          <i class="bi bi-person-plus-fill"></i> Register as Job Finder
+        </a>
+      </div>
+    </div>
+
+    <!-- Job Giver Card -->
+    <div class="col-md-5">
+      <div class="neu-card p-4 p-md-5 h-100 d-flex flex-column text-center">
+        <div class="neu-icon-box mx-auto mb-3" style="width:64px;height:64px;font-size:1.8rem;">
+          <i class="bi bi-building-fill-add text-brand"></i>
+        </div>
+        <h2 class="h4 fw-bold text-brand mb-2">Job Giver (Employer)</h2>
+        <p class="small text-muted-rc mb-4">For companies, factories, shops, contractors, farmers, hotels, and individual hirers who want to post jobs and hire workers.</p>
+        <a href="{{ url_for('auth.register_job_giver') }}" class="neu-btn neu-btn-primary mt-auto w-100">
+          <i class="bi bi-building-add"></i> Register as Job Giver
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <p class="small text-center mt-4 mb-0">
+    {{ t('auth.have_account') }} <a href="{{ url_for('auth.login') }}" class="fw-bold">{{ t('nav.login') }}</a>
+  </p>
+</div>
+{% endblock %}

@@ -125,8 +125,8 @@
               <a href="{{ url_for('auth.login', next=request.path) }}" class="neu-btn neu-btn-primary w-100 mb-2">
                 <i class="bi bi-box-arrow-in-right"></i> Login to Apply Online
               </a>
-              <a href="{{ url_for('auth.register', role='seeker') }}" class="neu-btn w-100">
-                Register as Job Seeker
+              <a href="{{ url_for('auth.register_job_finder') }}" class="neu-btn w-100">
+                Register as Job Finder
               </a>
             {% endif %}
           {% endif %}

@@ -101,3 +101,53 @@ def test_suspended_user_cannot_login(client, create_users, app):
 
     resp = client.post("/auth/login", data={"identifier": "9876543210", "password": "StrongPass123"})
     assert resp.status_code == 403
+
+
+def test_separate_job_finder_and_job_giver_registration(client, app):
+    # Choice page shows both registrations clearly
+    choice = client.get("/auth/register")
+    assert choice.status_code == 200
+    assert b"Job Finder" in choice.data
+    assert b"Job Giver" in choice.data
+
+    # Dedicated Job Finder registration
+    assert client.get("/auth/register/job-finder").status_code == 200
+    r_finder = client.post(
+        "/auth/register/job-finder",
+        data={
+            "full_name": "Arun Gowda",
+            "phone": "9845001122",
+            "password": "Password123",
+            "confirm_password": "Password123",
+            "education_level": "10th",
+            "work_preference": "daily_wage",
+            "data_consent": "on",
+        },
+        follow_redirects=True,
+    )
+    assert r_finder.status_code == 200
+    client.post("/auth/logout")
+
+    # Dedicated Job Giver registration
+    assert client.get("/auth/register/job-giver").status_code == 200
+    r_giver = client.post(
+        "/auth/register/job-giver",
+        data={
+            "business_name": "Gowda Dairy Farm",
+            "employer_type": "farmer",
+            "full_name": "Manjunath Gowda",
+            "phone": "9845003344",
+            "password": "Password123",
+            "confirm_password": "Password123",
+            "data_consent": "on",
+        },
+        follow_redirects=True,
+    )
+    assert r_giver.status_code == 200
+
+    with app.app_context():
+        finder = User.query.filter_by(phone="9845001122").first()
+        giver = User.query.filter_by(phone="9845003344").first()
+        assert finder is not None and finder.role == "seeker" and finder.seeker_profile is not None
+        assert giver is not None and giver.role == "employer" and giver.employer_profile is not None
+        assert giver.employer_profile.business_name == "Gowda Dairy Farm"

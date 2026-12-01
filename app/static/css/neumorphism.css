@@ -145,6 +145,11 @@ a:hover {
   background: var(--rc-bg);
   box-shadow: 0 6px 14px var(--rc-shadow-dark);
   border-bottom: 1px solid var(--rc-border);
+  z-index: 1040;
+}
+
+.neu-nav .dropdown-menu {
+  z-index: 1060;
 }
 
 .neu-nav-pill {
@@ -192,9 +197,20 @@ a:hover {
 }
 
 .neu-btn:active,
-.neu-btn.pressed {
+.neu-btn.pressed,
+.btn-check:checked + .neu-btn {
   box-shadow: var(--rc-inset-sm);
   transform: translateY(0);
+}
+
+.btn-check:checked + .neu-btn {
+  background: linear-gradient(135deg, #123D32, #185243);
+  color: #FFFFFF !important;
+  border-color: transparent;
+}
+
+.btn-check:focus-visible + .neu-btn {
+  box-shadow: var(--rc-focus) !important;
 }
 
 .neu-btn-primary {

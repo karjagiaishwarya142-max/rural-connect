@@ -153,7 +153,7 @@
             <ul class="pagination gap-2">
               {% if pagination.has_prev %}
                 <li class="page-item">
-                  <a class="neu-btn neu-btn-sm" href="{{ url_for('jobs.browse_jobs', page=pagination.prev_num, q=filters.q, category_id=filters.category_id, state_id=filters.state_id, district_id=filters.district_id, sort=sort) }}">Previous</a>
+                  <a class="neu-btn neu-btn-sm" href="{{ url_for('jobs.browse_jobs', page=pagination.prev_num, q=filters.q, category_id=filters.category_id, state_id=filters.state_id, district_id=filters.district_id, taluk_id=filters.taluk_id, location_text=filters.location_text, education=filters.education, job_type=filters.job_type, payment_period=filters.payment_period, salary_min=filters.salary_min, salary_max=filters.salary_max, skill=filters.skill, verified_only='1' if filters.verified_only else '', sort=sort) }}">Previous</a>
                 </li>
               {% endif %}
               <li class="page-item d-flex align-items-center px-3 small fw-bold">
@@ -161,7 +161,7 @@
               </li>
               {% if pagination.has_next %}
                 <li class="page-item">
-                  <a class="neu-btn neu-btn-sm" href="{{ url_for('jobs.browse_jobs', page=pagination.next_num, q=filters.q, category_id=filters.category_id, state_id=filters.state_id, district_id=filters.district_id, sort=sort) }}">Next</a>
+                  <a class="neu-btn neu-btn-sm" href="{{ url_for('jobs.browse_jobs', page=pagination.next_num, q=filters.q, category_id=filters.category_id, state_id=filters.state_id, district_id=filters.district_id, taluk_id=filters.taluk_id, location_text=filters.location_text, education=filters.education, job_type=filters.job_type, payment_period=filters.payment_period, salary_min=filters.salary_min, salary_max=filters.salary_max, skill=filters.skill, verified_only='1' if filters.verified_only else '', sort=sort) }}">Next</a>
                 </li>
               {% endif %}
             </ul>
